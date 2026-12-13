@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Hjem">
 <meta name="theme-color" content="#0A0F14">
 <title>Hjem</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +75,7 @@ a{color:inherit}
     <input id="sStk" placeholder="OMXCOP:NOVO_B, OMXCOP:VWS" autocomplete="off" autocapitalize="characters">
   </label>
   <label>Nyhedskilde (RSS-link)
-    <input id="sRss" placeholder="https://borsen.dk/rss" autocomplete="off" autocapitalize="off">
+    <input id="sRss" placeholder="https://feeds.services.tv2.dk/api/feeds/nyheder/rss" autocomplete="off" autocapitalize="off">
   </label>
   <p class="mute" style="margin:0">Alt gemmes kun på denne telefon, ikke i filen på GitHub.</p>
   <div><button id="sSave">Gem</button></div>
@@ -86,21 +89,28 @@ a{color:inherit}
 .seg button{border:0;background:none;min-width:92px;border-radius:12px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--sand);color:var(--bg);font-weight:600}
 .seg button:disabled{opacity:.35}
-.chart{display:flex;align-items:flex-end;gap:3px;height:190px;margin-top:18px}
+.cw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:18px}
+.yax{position:relative;height:190px;width:2.4em;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.yax span{position:absolute;right:0;transform:translateY(50%)}
+.plot{position:relative;height:190px}
+.plot i{position:absolute;left:0;right:0;border-top:1px dashed rgba(127,179,184,.18)}
+.chart{position:relative;display:flex;align-items:flex-end;gap:3px;height:190px}
 .chart div{flex:1;border-radius:99px;min-height:8px}
 .chart .lo{background:var(--mist)}.chart .mid{background:var(--teal)}.chart .hi{background:var(--rust)}
 .chart .cur{outline:3px solid var(--sand);outline-offset:2px}
 .chart .past{opacity:.35}
-.axis{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.chart{touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chart .sel{outline:3px solid var(--rust);outline-offset:2px;opacity:1}
+.axis{display:flex;justify-content:space-between;margin:10px 0 0 calc(2.4em + 8px);font-size:13px;color:var(--mute)}
 .cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
 .cheap svg{flex:none}
 </style>
 <section id="power">
   <div class="pnow">
-    <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div></div>
+    <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div><div class="mute" id="pHint" style="font-size:12px;opacity:.7">Tryk eller træk på grafen for at se en time</div></div>
     <div class="seg" role="group" aria-label="Vælg dag"><button id="dToday" aria-pressed="true">I dag</button><button id="dTom" aria-pressed="false">I morgen</button></div>
   </div>
-  <div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div>
+  <div class="cw"><div class="yax" id="pY"></div><div class="plot"><div id="pGrid"></div><div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div></div></div>
   <div class="axis"><span>00</span><span id="pMin"></span><span>23</span></div>
   <div class="cheap" id="pCheap" hidden></div>
   <p class="mute" style="margin:12px 0 0" id="pNote"></p>
@@ -121,8 +131,16 @@ a{color:inherit}
 
 <style>
 .hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.hours div{flex:none;width:52px;text-align:center;font-size:13px;color:var(--mute)}
+.hours>*{flex:none;width:54px;text-align:center;font-size:13px;color:var(--mute);border:0;background:none;padding:6px 0;border-radius:14px;min-height:0;line-height:1.4}
+.hours button[aria-pressed=true]{background:rgba(127,179,184,.16);color:var(--sand)}
+.hours .sunev{color:var(--rust)}
 .hours b{display:block;color:#fff;font-size:16px;font-weight:600}
+.sunrow{display:flex;gap:18px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--mute)}
+.sunrow b{color:var(--sand);font-weight:600}
+#wDet{display:none;margin-top:10px;padding:14px 16px;border-radius:18px;background:rgba(10,15,20,.5);gap:4px 18px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}
+#wDet.open{display:grid}
+#wDet h3{grid-column:1/-1;margin:0 0 4px;font:600 17px "Inter Tight",sans-serif;color:#fff}
+#wDet span{color:var(--mute)}
 .hours svg{width:26px;height:26px;display:block;margin:4px auto}
 .days{display:grid;margin-top:12px}
 .day{display:grid;grid-template-columns:5.2em 28px minmax(0,1fr) 5.4em;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--edge)}
@@ -133,7 +151,9 @@ a{color:inherit}
 </style>
 <section id="weather">
   <div class="head"><h2>Vejret i Vejle</h2><span class="mute" id="wUpd"></span></div>
+  <div class="sunrow" id="wSun"></div>
   <div class="hours" id="wHours"></div>
+  <div id="wDet" aria-live="polite"></div>
   <div class="days" id="wDays"></div>
   <p class="mute" style="margin:10px 0 0">Vejrdata: <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
 </section>
@@ -215,13 +235,13 @@ function drawWasteRows(){
 
 // ---------- Indstillinger ----------
 const DEF_STK='OMXCOP:OMXC25, OMXCOP:NOVO_B, OMXCOP:MAERSK_B, OMXCOP:DSV, OMXCOP:VWS, OMXCOP:DANSKE';
-const DEF_RSS='https://borsen.dk/rss';
-const FALLBACK_RSS='https://www.dr.dk/nyheder/service/feeds/penge';
-const openSettings=()=>{drawWasteRows();$('sAdd').value=load('hjem.add','');$('sStk').value=load('hjem.stk',DEF_STK);$('sRss').value=load('hjem.rss',DEF_RSS);$('settings').classList.toggle('open')};
+const DEF_RSS='https://feeds.services.tv2.dk/api/feeds/nyheder/rss';
+const FALLBACK_RSS='https://www.dr.dk/nyheder/service/feeds/senestenyt';
+const openSettings=()=>{drawWasteRows();$('sAdd').value=load('hjem.add','');$('sStk').value=load('hjem.stk',DEF_STK);$('sRss').value=load('hjem.rss2',DEF_RSS);$('settings').classList.toggle('open')};
 $('gear').onclick=openSettings;
 $('sSave').onclick=()=>{
   const w=getWaste();document.querySelectorAll('#wasteRows [data-k]').forEach(el=>{const r=w[+el.dataset.i];r[el.dataset.k]=el.dataset.k==='i'?+el.value:el.value.trim()});
-  save('hjem.waste',JSON.stringify(w));save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss',$('sRss').value.trim()||DEF_RSS);
+  save('hjem.waste',JSON.stringify(w));save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss2',$('sRss').value.trim()||DEF_RSS);
   $('settings').classList.remove('open');drawWaste();loadPower();drawStocks();loadNews()};
 
 // ---------- Vejr ----------
@@ -243,14 +263,27 @@ async function loadWeather(){
   try{
     const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
       +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
-      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day'
-      +'&daily=weather_code,temperature_2m_max,temperature_2m_min'
+      +'&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,is_day'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration'
       +'&wind_speed_unit=ms&timezone=Europe%2FCopenhagen&forecast_days=6';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
     const w=await r.json(),c=w.current,[k,txt]=wmo(c.weather_code);
-    $('hdrW').innerHTML=`${svg(k,!c.is_day)}<div><div class="big">${deg(c.temperature_2m)}</div><span class="mute">${txt} · ${rnd(c.wind_speed_10m)} m/s</span></div>`;
+    W=w;const d0=w.daily,hm=t=>t.slice(11,16);
+    // Sol: næste begivenhed i toppen, fuld linje i vejrkortet
+    const nowS=c.time,sr=d0.sunrise[0],ss=d0.sunset[0],sr1=d0.sunrise[1];
+    const nextSun=nowS<sr?'sol op '+hm(sr):nowS<ss?'sol ned '+hm(ss):'sol op '+hm(sr1);
+    $('hdrW').innerHTML=`${svg(k,!c.is_day)}<div><div class="big">${deg(c.temperature_2m)}</div><span class="mute">${txt} · ${nextSun}</span></div>`;
+    const dl=d0.daylight_duration[0],dl1=d0.daylight_duration[1],dd=Math.round((dl1-dl)/60);
+    $('wSun').innerHTML=`<span>Solopgang <b>${hm(sr)}</b></span><span>Solnedgang <b>${hm(ss)}</b></span><span>Dagslys <b>${Math.floor(dl/3600)} t ${pad(Math.round(dl%3600/60))} min</b>${dd?` (i morgen ${dd>0?'+':'−'}${Math.abs(dd)} min)`:''}</span>`;
     const h=w.hourly,nowH=c.time.slice(0,13);let i=h.time.findIndex(t=>t.slice(0,13)===nowH);if(i<0)i=0;
-    $('wHours').innerHTML=h.time.slice(i,i+24).map((t,j)=>{const n=i+j;return `<div>${j?t.slice(11,13):'Nu'}${svg(wmo(h.weather_code[n])[0],!h.is_day[n])}<b>${rnd(h.temperature_2m[n])}°</b>${h.precipitation_probability[n]>=20?h.precipitation_probability[n]+'%':'&nbsp;'}</div>`}).join('');
+    const evs=[];d0.sunrise.forEach(t=>evs.push({t,up:1}));d0.sunset.forEach(t=>evs.push({t,up:0}));
+    let out='';
+    h.time.slice(i,i+24).forEach((t,j)=>{const n=i+j;
+      out+=`<button data-n="${n}" aria-pressed="false">${j?t.slice(11,13):'Nu'}${svg(wmo(h.weather_code[n])[0],!h.is_day[n])}<b>${rnd(h.temperature_2m[n])}°</b>${h.precipitation_probability[n]>=20?h.precipitation_probability[n]+'%':'&nbsp;'}</button>`;
+      const e=evs.find(e=>e.t.slice(0,13)===t.slice(0,13)&&(j||e.t>c.time));
+      if(e)out+=`<div class="sunev">${hm(e.t)}<svg viewBox="0 0 32 32"><path d="M4 24h24" stroke="#C6601F" stroke-width="2" stroke-linecap="round"/><path d="M9 24a7 7 0 0 1 14 0" fill="#C6601F"/><path d="M16 ${e.up?'14V6M12 10l4-4 4 4':'6v8M12 10l4 4 4-4'}" stroke="#EADCC8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:13px">${e.up?'Op':'Ned'}</b></div>`;
+    });
+    $('wHours').innerHTML=out;$('wDet').classList.remove('open');
     const d=w.daily,lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
     $('wDays').innerHTML=d.time.map((t,j)=>{const dt=new Date(t+'T12:00');const a=(d.temperature_2m_min[j]-lo)/span*100,b=(d.temperature_2m_max[j]-lo)/span*100;
       return `<div class="day"><span>${j?dshort[dt.getDay()]+' '+dt.getDate()+'.':'I dag'}</span>${svg(wmo(d.weather_code[j])[0])}<div class="range"><i style="left:${a}%;width:${Math.max(4,b-a)}%"></i></div><span class="t">${rnd(d.temperature_2m_min[j])}° / ${rnd(d.temperature_2m_max[j])}°</span></div>`}).join('');
@@ -258,8 +291,20 @@ async function loadWeather(){
   }catch(e){$('hdrW').innerHTML='<span class="err">Vejret kunne ikke hentes.</span>'}
 }
 
+let W=null;
+$('wHours').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b||!W)return;
+  const on=b.getAttribute('aria-pressed')==='true';$('wHours').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  if(on){$('wDet').classList.remove('open');return}
+  b.setAttribute('aria-pressed','true');const h=W.hourly,n=+b.dataset.n,t=h.time[n],dt=new Date(t);
+  const dayTxt=ymd(dt)===ymd(new Date())?'I dag':dshort[dt.getDay()][0].toUpperCase()+dshort[dt.getDay()].slice(1)+' '+dt.getDate()+'.';
+  $('wDet').innerHTML=`<h3>${dayTxt} kl. ${t.slice(11,13)}–${pad((+t.slice(11,13)+1)%24)} · ${wmo(h.weather_code[n])[1]}</h3>
+    <div><span>Temperatur</span><br>${deg(h.temperature_2m[n])}</div><div><span>Føles som</span><br>${deg(h.apparent_temperature[n])}</div>
+    <div><span>Nedbør</span><br>${h.precipitation[n].toFixed(1).replace('.',',')} mm · ${h.precipitation_probability[n]}%</div><div><span>Vind (stød)</span><br>${rnd(h.wind_speed_10m[n])} (${rnd(h.wind_gusts_10m[n])}) m/s</div>
+    <div><span>Luftfugtighed</span><br>${rnd(h.relative_humidity_2m[n])}%</div>`;
+  $('wDet').classList.add('open');});
+
 // ---------- Elpris ----------
-let HRS=[],DAY=0,SRC='';
+let HRS=[],DAY=0,SRC='',SEL=null,selT=0;
 const dkStr=d=>ymd(d)+'T'+pad(d.getHours())+':00';
 async function loadPower(){
   try{
@@ -293,12 +338,18 @@ function drawPower(){
   $('dToday').setAttribute('aria-pressed',DAY===0);$('dTom').setAttribute('aria-pressed',DAY===1);
   const hrs=HRS.filter(h=>h.t.startsWith(key));if(!hrs.length)return;
   const ps=hrs.map(h=>h.p),min=Math.min(...ps),max=Math.max(...ps),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
-  const lo=Math.min(0,min*0.85),rng=Math.max(.01,max-lo);
+  const lo=Math.min(0,Math.floor(min*2)/2),top=Math.max(lo+.5,Math.ceil(max*2)/2),rng=top-lo;
+  const step=rng<=1?.25:rng<=2.5?.5:1,ticks=[];for(let v=lo;v<=top+1e-9;v+=step)ticks.push(v);
+  $('pY').innerHTML=ticks.map(v=>`<span style="bottom:${(v-lo)/rng*100}%">${kr(v)}</span>`).join('');
+  $('pGrid').innerHTML=ticks.map(v=>`<i style="bottom:${(v-lo)/rng*100}%"></i>`).join('');
   const cls=p=>p<=min+(avg-min)*.6?'lo':p>=avg+(max-avg)*.35?'hi':'mid';
   const cur=HRS.find(h=>h.t===curKey);
-  if(DAY===0&&cur){$('pBig').innerHTML=`${kr(cur.p)} <small>kr/kWh</small>`;$('pSub').textContent='nu'}
+  const sel=SEL&&hrs.find(h=>h.t===SEL);
+  if(sel){const pct=Math.round((sel.p/avg-1)*100);$('pBig').innerHTML=`${kr(sel.p)} <small>kr/kWh</small>`;
+    $('pSub').textContent=`kl. ${sel.t.slice(11,13)}–${pad((+sel.t.slice(11,13)+1)%24)} ${DAY?'i morgen':'i dag'} · ${pct===0?'som snittet':Math.abs(pct)+' % '+(pct<0?'under':'over')+' snittet'}`}
+  else if(DAY===0&&cur){$('pBig').innerHTML=`${kr(cur.p)} <small>kr/kWh</small>`;$('pSub').textContent='nu · snit i dag '+kr(avg)}
   else{$('pBig').innerHTML=`${kr(avg)} <small>kr/kWh</small>`;$('pSub').textContent='gennemsnit i morgen'}
-  $('pChart').innerHTML=hrs.map(h=>`<div class="${cls(h.p)}${h.t===curKey?' cur':''}${DAY===0&&h.t<curKey?' past':''}" style="height:${Math.max(4,(h.p-lo)/rng*100)}%" title="kl. ${h.t.slice(11,13)}: ${kr(h.p)} kr"></div>`).join('');
+  $('pChart').innerHTML=hrs.map(h=>`<div data-t="${h.t}" class="${cls(h.p)}${h.t===curKey?' cur':''}${DAY===0&&h.t<curKey&&h.t!==SEL?' past':''}${h.t===SEL?' sel':''}" style="height:${Math.max(2,(h.p-lo)/rng*100)}%" title="kl. ${h.t.slice(11,13)}: ${kr(h.p)} kr"></div>`).join('');
   const mh=hrs[ps.indexOf(min)];$('pMin').textContent='Billigst '+mh.t.slice(11,13)+'-'+pad((+mh.t.slice(11,13)+1)%24)+' · '+kr(min);
   // Billigste 3 timer i træk (fra nu, i dag og i morgen)
   const pool=HRS.filter(h=>h.t>=curKey);let best=-1,bs=1e9;
@@ -308,8 +359,17 @@ function drawPower(){
   const add=parseFloat(String(load('hjem.add','')).replace(',','.'))||0;
   $('pNote').textContent=(add?'Spotpris inkl. moms + dit tillæg på '+kr(add)+' kr/kWh. ':'Spotpris inkl. moms, uden nettarif og afgift. ')+'DK1. Kilde: '+SRC+'.';
 }
-$('dToday').onclick=()=>{DAY=0;drawPower()};
-$('dTom').onclick=()=>{DAY=1;drawPower()};
+$('dToday').onclick=()=>{DAY=0;SEL=null;drawPower()};
+$('dTom').onclick=()=>{DAY=1;SEL=null;drawPower()};
+// Tryk/træk på grafen: vælg time ud fra fingerens position
+let dragging=false;
+const pickAt=x=>{const c=$('pChart'),bars=c.children;if(!bars.length)return;const r=c.getBoundingClientRect();
+  const k=Math.min(bars.length-1,Math.max(0,Math.floor((x-r.left)/r.width*bars.length)));const t=bars[k].dataset.t;
+  if(t!==SEL){SEL=t;drawPower()}clearTimeout(selT);selT=setTimeout(()=>{SEL=null;drawPower()},10000)};
+$('pChart').addEventListener('pointerdown',e=>{dragging=true;pickAt(e.clientX)});
+$('pChart').addEventListener('pointermove',e=>{if(dragging)pickAt(e.clientX)});
+addEventListener('pointerup',()=>{dragging=false});addEventListener('pointercancel',()=>{dragging=false});
+$('pChart').addEventListener('dblclick',()=>{SEL=null;drawPower()});
 
 // ---------- Aktier ----------
 function drawStocks(){
@@ -333,12 +393,12 @@ async function getFeed(url){
   return j;
 }
 async function loadNews(){
-  const want=String(load('hjem.rss',DEF_RSS));let j,err='';
+  const want=String(load('hjem.rss2',DEF_RSS));let j,err='';
   try{j=await getFeed(want)}catch(e){err=e.message;
     try{j=await getFeed(FALLBACK_RSS)}catch(e2){$('nList').innerHTML='<li class="err">Kunne ikke hente nyheder. Fejl: '+esc(err+' / '+e2.message)+'</li>';return}}
   const host=(()=>{try{return new URL(j.feed.link||j.feed.url).hostname.replace('www.','')}catch(e){return ''}})();
   $('nSrc').textContent=host+(err?' (reserve)':'');
-  const items=j.items.map(x=>({...x,d:new Date(String(x.pubDate).replace(' ','T')+'Z')})).sort((a,b)=>b.d-a.d).slice(0,3);
+  const items=j.items.map(x=>({...x,d:new Date(String(x.pubDate).replace(' ','T')+'Z')})).sort((a,b)=>b.d-a.d).slice(0,5);
   $('nList').innerHTML=items.map(x=>{let href='#';try{const u=new URL(x.link);if(/^https?:$/.test(u.protocol))href=u.href}catch(e){}
     return `<li><a href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><span>${isNaN(x.d)?'':ago(x.d)}</span></a></li>`}).join('');
 }
