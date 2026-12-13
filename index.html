@@ -98,13 +98,8 @@ a{color:inherit}
 .yax span{position:absolute;right:0;transform:translateY(50%)}
 .plot{position:relative;height:190px}
 .plot i{position:absolute;left:0;right:0;border-top:1px dashed rgba(127,179,184,.18)}
-.chart{position:relative;display:flex;align-items:flex-end;gap:3px;height:190px}
-.chart div{flex:1;border-radius:99px;min-height:8px}
-.chart .lo{background:var(--mist)}.chart .mid{background:var(--teal)}.chart .hi{background:var(--rust)}
-.chart .cur{outline:3px solid var(--sand);outline-offset:2px}
-.chart .past{opacity:.35}
-.chart{touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
-.chart .sel{outline:3px solid var(--rust);outline-offset:2px;opacity:1}
+.chart{position:relative;height:190px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chart svg{display:block;overflow:visible}
 .axis{display:flex;justify-content:space-between;margin:10px 0 0 calc(2.4em + 8px);font-size:13px;color:var(--mute)}
 .cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
 .cheap svg{flex:none}
@@ -172,8 +167,18 @@ a{color:inherit}
 .hours button[aria-pressed=true]{background:rgba(127,179,184,.16);color:var(--sand)}
 .hours .sunev{color:var(--rust)}
 .hours b{display:block;color:#fff;font-size:16px;font-weight:600}
-.sunrow{display:flex;gap:18px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--mute)}
-.sunrow b{color:var(--sand);font-weight:600}
+.wnow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 18px;align-items:center;margin-bottom:16px}
+@media(min-width:600px){.wnow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wnow .l{display:flex;align-items:center;gap:14px}
+.wnow .l>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wnow .l svg{width:58px;height:58px;flex:none}
+.wnow .t{font:500 52px/1 "Inter Tight",sans-serif;color:#fff;letter-spacing:-.02em}
+.wnow .d{font-size:13px;color:var(--mute);line-height:1.35;margin-top:4px}
+.wnow .d b{display:block;color:var(--sand);font-size:16px;font-weight:600}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px 10px;font-size:14px;padding:12px 14px;border-radius:16px;background:rgba(10,15,20,.45)}
+@media(min-width:600px){.kv{grid-template-columns:auto minmax(0,1fr);background:none;padding:0}}
+.kv span{color:var(--mute)}.kv b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.dlys{grid-column:1/-1;font-size:13px;color:var(--mute)}
 #wDet{display:none;margin-top:10px;padding:14px 16px;border-radius:18px;background:rgba(10,15,20,.5);gap:4px 18px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}
 #wDet.open{display:grid}
 #wDet h3{grid-column:1/-1;margin:0 0 4px;font:600 17px "Inter Tight",sans-serif;color:#fff}
@@ -188,7 +193,7 @@ a{color:inherit}
 </style>
 <section id="weather">
   <div class="head"><h2>Vejret i Vejle</h2><span class="mute" id="wUpd"></span></div>
-  <div class="sunrow" id="wSun"></div>
+  <div class="wnow" id="wNow"></div>
   <div class="hours" id="wHours"></div>
   <div id="wDet" aria-live="polite"></div>
   <div class="days" id="wDays"></div>
@@ -280,9 +285,9 @@ const deg=n=>n.toFixed(1).replace('.',',').replace(',0','')+'°';
 async function loadWeather(){
   try{
     const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
-      +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
+      +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,is_day'
       +'&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,snowfall,is_day'
-      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,precipitation_sum'
       +'&wind_speed_unit=ms&timezone=Europe%2FCopenhagen&forecast_days=6';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
     const w=await r.json(),c=w.current,[k,txt]=wmo(c.weather_code);
@@ -292,7 +297,11 @@ async function loadWeather(){
     const nextSun=nowS<sr?'sol op '+hm(sr):nowS<ss?'sol ned '+hm(ss):'sol op '+hm(sr1);
     $('hdrW').innerHTML=`${svg(k,!c.is_day)}<div><div class="big">${deg(c.temperature_2m)}</div><span class="mute">${txt} · ${nextSun}</span></div>`;
     const dl=d0.daylight_duration[0],dl1=d0.daylight_duration[1],dd=Math.round((dl1-dl)/60);
-    $('wSun').innerHTML=`<span>Solopgang <b>${hm(sr)}</b></span><span>Solnedgang <b>${hm(ss)}</b></span><span>Dagslys <b>${Math.floor(dl/3600)} t ${pad(Math.round(dl%3600/60))} min</b>${dd?` (i morgen ${dd>0?'+':'−'}${Math.abs(dd)} min)`:''}</span>`;
+    const dir=['N','NØ','Ø','SØ','S','SV','V','NV'][Math.round((c.wind_direction_10m||0)/45)%8];
+    const mm=v=>(Math.round(v*10)/10).toString().replace('.',',');
+    $('wNow').innerHTML=`<div class="l">${svg(k,!c.is_day)}<div><div class="t">${rnd(c.temperature_2m)}°</div><div class="d"><b>${txt}</b>Føles som ${rnd(c.apparent_temperature)}°<br>Højest ${rnd(d0.temperature_2m_max[0])}° · lavest ${rnd(d0.temperature_2m_min[0])}°</div></div></div>
+      <div class="kv"><span>Vind</span><b>${rnd(c.wind_speed_10m)} m/s ${dir}</b><span>Nedbør</span><b>${mm(d0.precipitation_sum[0])} mm</b><span>Fugt</span><b>${rnd(c.relative_humidity_2m)} %</b><span>Sol</span><b>${hm(sr)}–${hm(ss)}</b></div>
+      <div class="dlys">Dagslys ${Math.floor(dl/3600)} t ${pad(Math.round(dl%3600/60))} min${dd?` · i morgen ${dd>0?'+':'−'}${Math.abs(dd)} min`:''}</div>`;
     const h=w.hourly,nowH=c.time.slice(0,13);let i=h.time.findIndex(t=>t.slice(0,13)===nowH);if(i<0)i=0;
     const evs=[];d0.sunrise.forEach(t=>evs.push({t,up:1}));d0.sunset.forEach(t=>evs.push({t,up:0}));
     let out='';
@@ -323,7 +332,27 @@ $('wHours').addEventListener('click',e=>{const b=e.target.closest('button[data-n
   $('wDet').classList.add('open');});
 
 // ---------- Elpris ----------
-let HRS=[],DAY=0,SRC='',SEL=null,selT=0;
+let HRS=[],DAY=0,SRC='',SEL=null,selT=0,PH=null;
+// Linjegraf (trappekurve: prisen gælder hele timen)
+function drawLine(){
+  const el=$('pChart');if(!PH)return;const {hrs,lo,rng,min,avg,max,curKey}=PH,W0=el.clientWidth||300,H=190,n=hrs.length;
+  const X=k=>k/n*W0,Y=p=>H-(p-lo)/rng*H;
+  let d='',a='';hrs.forEach((h,k)=>{const y=Y(h.p).toFixed(1);d+=(k?'V'+y:'M0,'+y)+'H'+X(k+1).toFixed(1)});
+  a=d+`V${H}H0Z`;
+  const yHi=Y(avg+(max-avg)*.35),yLo=Y(min+(avg-min)*.6);
+  const ci=hrs.findIndex(h=>h.t===curKey),si=hrs.findIndex(h=>h.t===SEL);
+  const mark=(k,c)=>{const xm=(X(k)+X(k+1))/2,y=Y(hrs[k].p);return `<line x1="${xm}" x2="${xm}" y1="0" y2="${H}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/><circle cx="${xm}" cy="${y}" r="6" fill="#0A0F14" stroke="${c}" stroke-width="3"/>`};
+  el.innerHTML=`<svg width="${W0}" height="${H}" viewBox="0 0 ${W0} ${H}" aria-hidden="true">
+    <defs><linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">
+      <stop offset="${Math.max(0,yHi/H)}" stop-color="#C6601F"/><stop offset="${Math.min(1,Math.max(0,(yHi+yLo)/2/H))}" stop-color="#2E6F73"/><stop offset="${Math.min(1,yLo/H)}" stop-color="#7FB3B8"/></linearGradient>
+    <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3B8" stop-opacity=".22"/><stop offset="1" stop-color="#7FB3B8" stop-opacity="0"/></linearGradient></defs>
+    <path d="${a}" fill="url(#pf)"/>
+    ${DAY===0&&ci>0?`<rect x="0" y="0" width="${X(ci)}" height="${H}" fill="#0A0F14" opacity=".45"/>`:''}
+    <path d="${d}" fill="none" stroke="url(#pg)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${ci>=0&&ci!==si?mark(ci,'#EADCC8'):''}${si>=0?mark(si,'#C6601F'):''}
+  </svg>`;
+}
+try{new ResizeObserver(()=>drawLine()).observe($('pChart'))}catch(e){}
 const dkStr=d=>ymd(d)+'T'+pad(d.getHours())+':00';
 async function loadPower(){
   try{
@@ -368,7 +397,7 @@ function drawPower(){
     $('pSub').textContent=`kl. ${sel.t.slice(11,13)}–${pad((+sel.t.slice(11,13)+1)%24)} ${DAY?'i morgen':'i dag'} · ${pct===0?'som snittet':Math.abs(pct)+' % '+(pct<0?'under':'over')+' snittet'}`}
   else if(DAY===0&&cur){$('pBig').innerHTML=`${kr(cur.p)} <small>kr/kWh</small>`;$('pSub').textContent='nu · snit i dag '+kr(avg)}
   else{$('pBig').innerHTML=`${kr(avg)} <small>kr/kWh</small>`;$('pSub').textContent='gennemsnit i morgen'}
-  $('pChart').innerHTML=hrs.map(h=>`<div data-t="${h.t}" class="${cls(h.p)}${h.t===curKey?' cur':''}${DAY===0&&h.t<curKey&&h.t!==SEL?' past':''}${h.t===SEL?' sel':''}" style="height:${Math.max(2,(h.p-lo)/rng*100)}%" title="kl. ${h.t.slice(11,13)}: ${kr(h.p)} kr"></div>`).join('');
+  PH={hrs,lo,rng,min,avg,max,curKey};drawLine();
   const mh=hrs[ps.indexOf(min)];$('pMin').textContent='Billigst '+mh.t.slice(11,13)+'-'+pad((+mh.t.slice(11,13)+1)%24)+' · '+kr(min);
   // Billigste 3 timer i træk (fra nu, i dag og i morgen)
   const pool=HRS.filter(h=>h.t>=curKey);let best=-1,bs=1e9;
@@ -382,8 +411,8 @@ $('dToday').onclick=()=>{DAY=0;SEL=null;drawPower()};
 $('dTom').onclick=()=>{DAY=1;SEL=null;drawPower()};
 // Tryk/træk på grafen: vælg time ud fra fingerens position
 let dragging=false;
-const pickAt=x=>{const c=$('pChart'),bars=c.children;if(!bars.length)return;const r=c.getBoundingClientRect();
-  const k=Math.min(bars.length-1,Math.max(0,Math.floor((x-r.left)/r.width*bars.length)));const t=bars[k].dataset.t;
+const pickAt=x=>{if(!PH||!PH.hrs.length)return;const n=PH.hrs.length,r=$('pChart').getBoundingClientRect();
+  const k=Math.min(n-1,Math.max(0,Math.floor((x-r.left)/r.width*n)));const t=PH.hrs[k].t;
   if(t!==SEL){SEL=t;drawPower()}clearTimeout(selT);selT=setTimeout(()=>{SEL=null;drawPower()},10000)};
 $('pChart').addEventListener('pointerdown',e=>{dragging=true;pickAt(e.clientX)});
 $('pChart').addEventListener('pointermove',e=>{if(dragging)pickAt(e.clientX)});
@@ -406,7 +435,8 @@ function drawRoad(){
 function drawChips(){
   const c=[];
   if(ROAD&&ROAD.lvl)c.push({k:'road',cls:ROAD.lvl===2?'bad':'ok',t:ROAD.lvl===2?'Glat vej':'Glat vej mulig'});
-  INC.forEach((p,k)=>c.push({k,cls:p.bad?'bad':'ok',t:(CAT[p.iconCategory]||'Melding')+((p.roadNumbers||[]).length?' '+p.roadNumbers[0]:'')+(p.delay?' · +'+Math.round(p.delay/60)+' min':'')}));
+  INC.forEach((G,k)=>{const n=G.items.length,where=G.road||(n===1&&G.items[0].from?G.items[0].from:'');
+    c.push({k,cls:G.bad?'bad':'ok',t:(CAT[G.cat]||'Melding')+(where?' '+where:'')+(n>1?' ('+n+')':'')+(G.delay>=60?' · +'+Math.round(G.delay/60)+' min':'')})});
   if(!c.length)c.push({k:'none',cls:'',t:'Ingen meldinger på ruten'});
   $('tChips').innerHTML=c.map(x=>`<button class="${x.cls}" data-k="${x.k}">${esc(x.t)}</button>`).join('');
   const lv=Math.max(ROAD?ROAD.lvl:0,INC.some(p=>p.bad)?2:INC.length?1:0);
@@ -416,8 +446,9 @@ $('tChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(ul.dataset.k===k&&!ul.hidden){ul.hidden=true;return}ul.dataset.k=k;ul.hidden=false;
   if(k==='road'){ul.innerHTML=`<li><b>${ROAD.lvl===2?'Høj risiko for glatte veje':'Mulig glat vej'}</b><br><span class="mute">${esc(ROAD.why)} · laveste ${deg(ROAD.tmin)} de næste 3 timer. Beregnet ud fra vejrudsigten, ikke en officiel melding.</span></li>`;return}
   if(k==='none'){ul.innerHTML='<li class="mute">TomTom har ingen hændelser langs ruten lige nu.</li>';return}
-  const p=INC[+k],d=(p.events||[]).map(e=>e.description).filter(Boolean).join(', ');
-  ul.innerHTML=`<li><b>${esc((p.roadNumbers||[]).join('/'))}${(p.roadNumbers||[]).length?' · ':''}${esc(d||CAT[p.iconCategory]||'Melding')}</b><br><span class="mute">${esc(p.from||'')}${p.to?' → '+esc(p.to):''}${p.delay?' · +'+Math.round(p.delay/60)+' min':''}</span></li>`;});
+  const G=INC[+k];
+  ul.innerHTML=G.items.map(p=>{const d=(p.events||[]).map(e=>e.description).filter(Boolean).join(', ');
+    return `<li><b>${esc((p.roadNumbers||[]).join('/'))}${(p.roadNumbers||[]).length?' · ':''}${esc(d||CAT[p.iconCategory]||'Melding')}</b><br><span class="mute">${esc(p.from||'Ukendt sted')}${p.to&&p.to!==p.from?' → '+esc(p.to):''}${p.delay?' · +'+Math.round(p.delay/60)+' min':''}</span></li>`}).join('');});
 const CAT={1:'Ulykke',2:'Tåge',3:'Farlige forhold',4:'Regn',5:'Is på vejen',6:'Kø',7:'Spærret spor',8:'Vej lukket',9:'Vejarbejde',10:'Blæst',11:'Oversvømmelse',14:'Holdende bil'};
 async function geo(q,key){const ck='hjem.geo.'+q.toLowerCase();try{const c=JSON.parse(load(ck,'null'));if(c)return c}catch(e){}
   const r=await fetch('https://api.tomtom.com/search/2/geocode/'+encodeURIComponent(q)+'.json?countrySet=DK&limit=1&key='+encodeURIComponent(key));
@@ -451,15 +482,29 @@ async function loadTraffic(force){
     if(!ri.ok)throw new Error('hændelser '+ri.status);
     const inc=(await ri.json()).incidents||[];
     // Find hændelser tæt på ruten og deres placering (0–1) langs den
-    INC=[];
-    for(const x of inc){if(!x.geometry)continue;const cs=x.geometry.type==='Point'?[x.geometry.coordinates]:x.geometry.coordinates;const fr=[];
-      for(const [cx,cy] of cs){let bd=1e12,bk=-1;for(let k=0;k<pts.length;k++){const d=dist(cx,cy,pts[k].longitude,pts[k].latitude);if(d<bd){bd=d;bk=k}}if(bd<500)fr.push(cum[bk]/tot)}
-      if(!fr.length)continue;const p=x.properties;p.a=Math.min(...fr);p.b=Math.max(...fr);
-      p.bad=[1,5,6,8].includes(p.iconCategory)||p.magnitudeOfDelay>=3;INC.push(p)}
-    INC.sort((p,q)=>(q.bad-p.bad)||((q.magnitudeOfDelay||0)-(p.magnitudeOfDelay||0)));INC=INC.slice(0,6);
-    $('tTrack').innerHTML=INC.slice().reverse().map(p=>{const a=Math.max(0,p.a*100-1.5),w=Math.max(3,(p.b-p.a)*100+3);
+    // Afstand fra et punkt til rutens nærmeste linjestykke (meter) + position langs ruten
+    const P=pts.map(p=>[p.longitude*111320*cos,p.latitude*110540]);
+    const near=(lon,lat)=>{const x=lon*111320*cos,y=lat*110540;let bd=1e12,bf=0;
+      for(let k=1;k<P.length;k++){const [x1,y1]=P[k-1],[x2,y2]=P[k],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;let t=L?((x-x1)*dx+(y-y1)*dy)/L:0;t=Math.max(0,Math.min(1,t));
+        const d=Math.hypot(x-x1-t*dx,y-y1-t*dy);if(d<bd){bd=d;bf=(cum[k-1]+t*(cum[k]-cum[k-1]))/tot}}return [bd,bf]};
+    const raw=[];
+    for(const x of inc){if(!x.geometry)continue;const cs=x.geometry.type==='Point'?[x.geometry.coordinates]:x.geometry.coordinates;
+      const hits=cs.map(([cx,cy])=>near(cx,cy)),on=hits.filter(h=>h[0]<40);
+      if(!on.length||on.length<cs.length*0.6)continue; // skal ligge PÅ ruten, ikke på en sidevej
+      const p=x.properties;p.a=Math.min(...on.map(h=>h[1]));p.b=Math.max(...on.map(h=>h[1]));
+      p.bad=[1,5,6].includes(p.iconCategory)||(p.delay||0)>=120||p.magnitudeOfDelay===3;raw.push(p)}
+    // Saml ens meldinger (samme type og vej) til én
+    const g={};
+    for(const p of raw){const road=(p.roadNumbers||[])[0]||'',k=p.iconCategory+'|'+road;
+      if(!g[k])g[k]={cat:p.iconCategory,road,items:[],a:p.a,b:p.b,bad:false,delay:0};
+      const G=g[k];G.items.push(p);G.a=Math.min(G.a,p.a);G.b=Math.max(G.b,p.b);G.bad=G.bad||p.bad;G.delay+=p.delay||0}
+    INC=Object.values(g).sort((p,q)=>(q.bad-p.bad)||(q.delay-p.delay)).slice(0,5);
+    const segs=INC.flatMap(G=>G.items.map(p=>({a:p.a,b:p.b,bad:G.bad})));
+    let last=-1;const pins=[];
+    for(const G of INC.slice().sort((p,q)=>p.a-q.a)){const pos=Math.min(90,Math.max(10,(G.a+G.b)*50));if(last<0||pos-last>=22){pins.push({pos,G});last=pos}}
+    $('tTrack').innerHTML=segs.map(p=>{const a=Math.max(0,p.a*100-1.5),w=Math.max(3,(p.b-p.a)*100+3);
         return `<div class="seg ${p.bad?'bad':'ok'}" style="left:${a}%;width:${Math.min(w,100-a)}%"></div>`}).join('')
-      +INC.slice(0,3).map(p=>`<span class="pin ${p.bad?'bad':'ok'}" style="left:${Math.min(92,Math.max(8,(p.a+p.b)*50))}%">${esc(CAT[p.iconCategory]||'!')}</span>`).join('')
+      +pins.map(({pos,G})=>`<span class="pin ${G.bad?'bad':'ok'}" style="left:${pos}%">${esc(CAT[G.cat]||'!')}</span>`).join('')
       +'<span class="end" style="left:-4px"></span><span class="end" style="right:-4px"></span>';
     $('tRoute').hidden=false;$('tInc').hidden=true;drawChips();
     const n=new Date();$('tUpd').textContent='Opdateret '+pad(n.getHours())+':'+pad(n.getMinutes())+' · ';
