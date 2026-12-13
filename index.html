@@ -195,14 +195,24 @@ async function loadPower(){
     const now=new Date(),start=new Date(now);start.setMinutes(0,0,0);const end=new Date(start.getTime()+48*36e5);
     const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+dkStr(start)+'&end='+dkStr(end)
       +'&filter='+encodeURIComponent('{"PriceArea":["DK1"]}')+'&sort=TimeDK%20asc&limit=500';
-    const r=await fetch(u);if(!r.ok)throw new Error(r.status);
-    const recs=(await r.json()).records||[];
-    if(!recs.length)throw new Error('tom');
+    // Kilde 1: Energinet. Kilde 2 (reserve): elprisenligenu.dk. Begge giver [{t:'YYYY-MM-DDTHH', k: kr/kWh ekskl. moms}]
+    let rows=[],why='';
+    try{const r=await fetch(u);if(!r.ok)throw new Error('Energinet '+r.status);
+      rows=((await r.json()).records||[]).filter(x=>x.DayAheadPriceDKK!=null).map(x=>({t:x.TimeDK.slice(0,13),k:x.DayAheadPriceDKK/1000}));
+      if(!rows.length)throw new Error('Energinet: ingen data');
+    }catch(e1){why=e1.message;
+      const days=[0,1,2].map(o=>{const d=new Date(start);d.setDate(d.getDate()+o);return d});
+      for(const d of days){try{const r=await fetch('https://www.elprisenligenu.dk/api/v1/prices/'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_DK1.json');if(!r.ok)continue;
+        (await r.json()).forEach(x=>rows.push({t:x.time_start.slice(0,13),k:x.DKK_per_kWh}))}catch(e2){why+=' · elprisenligenu: '+e2.message}}
+      const a=dkStr(start).slice(0,13),b=dkStr(end).slice(0,13);rows=rows.filter(x=>x.t>=a&&x.t<b);
+      if(!rows.length)throw new Error(why||'ingen data');
+    }
     const add=parseFloat(String(load('hjem.add','')).replace(',','.'))||0;
     // Saml kvarterpriser til timepriser (kr/kWh inkl. moms + evt. tillæg)
     const hrs=[];const map={};
-    for(const x of recs){const key=x.TimeDK.slice(0,13);if(!map[key]){map[key]={t:key,s:0,n:0};hrs.push(map[key])}map[key].s+=x.DayAheadPriceDKK;map[key].n++}
-    hrs.forEach(h=>h.p=h.s/h.n/1000*1.25+add);
+    for(const x of rows){if(!map[x.t]){map[x.t]={t:x.t,s:0,n:0};hrs.push(map[x.t])}map[x.t].s+=x.k;map[x.t].n++}
+    hrs.sort((a,b)=>a.t<b.t?-1:1);
+    hrs.forEach(h=>h.p=h.s/h.n*1.25+add);
     const ps=hrs.map(h=>h.p),min=Math.min(...ps),max=Math.max(...ps),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
     const lo=Math.min(0,min),rng=Math.max(.01,max-lo);
     const curKey=dkStr(now).slice(0,13),cur=hrs.find(h=>h.t===curKey)||hrs[0];
@@ -215,8 +225,8 @@ async function loadPower(){
     let best=-1,bs=1e9;for(let j=hrs.indexOf(cur);j+3<=hrs.length;j++){const s=hrs[j].p+hrs[j+1].p+hrs[j+2].p;if(s<bs){bs=s;best=j}}
     $('pCheap').innerHTML=best>=0?`Billigste 3 timer: <b>${lbl(hrs[best].t)}–${pad((+hrs[best].t.slice(11,13)+3)%24)}</b> (snit ${kr(bs/3)} kr/kWh)`:'';
     $('pNote').textContent=(add?'Spotpris inkl. moms + dit tillæg på '+kr(add)+' kr/kWh. ':'Spotpris inkl. moms, uden nettarif og afgift. ')
-      +(hrs.length<30?'Morgendagens priser kommer ca. kl. 13. ':'')+'Kilde: Energinet (energidataservice.dk).';
-  }catch(e){$('pNow').innerHTML='<span class="err">Kunne ikke hente elpriser lige nu. Prøver igen om lidt.</span>'}
+      +(hrs.length<30?'Morgendagens priser kommer ca. kl. 13. ':'')+'Kilde: '+(why?'elprisenligenu.dk':'Energinet (energidataservice.dk)')+'.';
+  }catch(e){$('pNow').innerHTML='<span class="err">Kunne ikke hente elpriser lige nu. Prøver igen om lidt.<br>Fejl: '+esc(e.message||e)+'</span>'}
 }
 
 // ---------- Kalender ----------
