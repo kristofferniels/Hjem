@@ -29,6 +29,11 @@ button{min-height:44px;border-radius:14px;border:1px solid var(--edge);backgroun
 input,select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(10,15,20,.6);padding:10px 12px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
 a{color:inherit}
+.cat{font:600 14px/1 "Inter Tight",Inter,sans-serif;color:var(--rust);margin:14px 4px -4px;letter-spacing:.01em}
+.nav{display:flex;gap:8px;overflow-x:auto;margin:-2px 0 0}
+.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;background:rgba(127,179,184,.12);color:var(--mist)}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .mute{color:var(--mute);font-size:14px}
 .err{color:#f08a55;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -54,6 +59,7 @@ a{color:inherit}
   <div class="chip" id="hdrT"></div>
   <button id="gear" aria-label="Indstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
 </section>
+<nav class="nav wide" aria-label="Kategorier"><a href="#udenfor">Udenfor</a><a href="#energi">Energi</a><a href="#hjemmet">Hjemmet</a></nav>
 
 <style>
 #settings{display:none;gap:16px}
@@ -85,25 +91,7 @@ a{color:inherit}
   <div><button id="sSave">Gem</button></div>
 </section>
 
-<style>
-.pnow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.pnow .big{font-size:56px;font-weight:500;color:#fff;letter-spacing:-.02em}
-.pnow small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0}
-.seg{display:flex;background:rgba(10,15,20,.55);border-radius:16px;padding:4px;gap:4px}
-.seg button{border:0;background:none;min-width:92px;border-radius:12px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--sand);color:var(--bg);font-weight:600}
-.seg button:disabled{opacity:.35}
-.cw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:18px}
-.yax{position:relative;height:190px;width:2.4em;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.yax span{position:absolute;right:0;transform:translateY(50%)}
-.plot{position:relative;height:190px}
-.plot i{position:absolute;left:0;right:0;border-top:1px dashed rgba(127,179,184,.18)}
-.chart{position:relative;height:190px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
-.chart svg{display:block;overflow:visible}
-.axis{display:flex;justify-content:space-between;margin:10px 0 0 calc(2.4em + 8px);font-size:13px;color:var(--mute)}
-.cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
-.cheap svg{flex:none}
-</style>
+<h2 class="cat wide" id="udenfor">Udenfor</h2>
 <style>
 .tl{display:flex;align-items:center;gap:14px}
 .tl>svg{flex:none;color:var(--mist)}
@@ -137,30 +125,6 @@ a{color:inherit}
   <p class="mute" style="margin:12px 0 0;font-size:12px"><span id="tUpd"></span>Trafik: TomTom. Glatføre beregnet ud fra vejrudsigten. Se også <a href="https://trafikinfo.dk">trafikinfo.dk</a>.</p>
 </section>
 
-<section id="power">
-  <div class="pnow">
-    <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div><div class="mute" id="pHint" style="font-size:12px;opacity:.7">Tryk eller træk på grafen for at se en time</div></div>
-    <div class="seg" role="group" aria-label="Vælg dag"><button id="dToday" aria-pressed="true">I dag</button><button id="dTom" aria-pressed="false">I morgen</button></div>
-  </div>
-  <div class="cw"><div class="yax" id="pY"></div><div class="plot"><div id="pGrid"></div><div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div></div></div>
-  <div class="axis"><span>00</span><span id="pMin"></span><span>23</span></div>
-  <div class="cheap" id="pCheap" hidden></div>
-  <p class="mute" style="margin:12px 0 0" id="pNote"></p>
-</section>
-
-<style>
-.wlist{display:grid;gap:10px}
-.wi{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(10,15,20,.45)}
-.wi svg{width:34px;height:40px;flex:none}
-.wi b{font-family:"Inter Tight",sans-serif;font-size:18px;font-weight:600;color:#fff;display:block;line-height:1.2}
-.wi .when{margin-left:auto;text-align:right;font-weight:600;color:var(--mist);white-space:nowrap}
-.wi.soon .when{color:var(--rust)}
-</style>
-<section id="waste">
-  <div class="head"><h2>Affald</h2><span class="mute">Vejle Kommune</span></div>
-  <div class="wlist" id="wList"></div>
-</section>
-
 <style>
 .hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .hours>*{flex:none;width:54px;text-align:center;font-size:13px;color:var(--mute);border:0;background:none;padding:6px 0;border-radius:14px;min-height:0;line-height:1.4}
@@ -192,7 +156,7 @@ a{color:inherit}
 .day .t{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <section id="weather">
-  <div class="head"><h2>Vejret i Vejle</h2><span class="mute" id="wUpd"></span></div>
+  <div class="head"><h2>Vejret i Grejs</h2><span class="mute" id="wUpd"></span></div>
   <div class="wnow" id="wNow"></div>
   <div class="hours" id="wHours"></div>
   <div id="wDet" aria-live="polite"></div>
@@ -201,6 +165,52 @@ a{color:inherit}
 </section>
 
 
+<h2 class="cat wide" id="energi">Energi</h2>
+<style>
+.pnow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pnow .big{font-size:56px;font-weight:500;color:#fff;letter-spacing:-.02em}
+.pnow small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0}
+.seg{display:flex;background:rgba(10,15,20,.55);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-width:92px;border-radius:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--sand);color:var(--bg);font-weight:600}
+.seg button:disabled{opacity:.35}
+.cw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:18px}
+.yax{position:relative;height:190px;width:2.4em;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.yax span{position:absolute;right:0;transform:translateY(50%)}
+.plot{position:relative;height:190px}
+.plot i{position:absolute;left:0;right:0;border-top:1px dashed rgba(127,179,184,.18)}
+.chart{position:relative;height:190px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chart svg{display:block;overflow:visible}
+.axis{display:flex;justify-content:space-between;margin:10px 0 0 calc(2.4em + 8px);font-size:13px;color:var(--mute)}
+.cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
+.cheap svg{flex:none}
+</style>
+
+
+<section id="power">
+  <div class="pnow">
+    <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div><div class="mute" id="pHint" style="font-size:12px;opacity:.7">Tryk eller træk på grafen for at se en time</div></div>
+    <div class="seg" role="group" aria-label="Vælg dag"><button id="dToday" aria-pressed="true">I dag</button><button id="dTom" aria-pressed="false">I morgen</button></div>
+  </div>
+  <div class="cw"><div class="yax" id="pY"></div><div class="plot"><div id="pGrid"></div><div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div></div></div>
+  <div class="axis"><span>00</span><span id="pMin"></span><span>23</span></div>
+  <div class="cheap" id="pCheap" hidden></div>
+  <p class="mute" style="margin:12px 0 0" id="pNote"></p>
+</section>
+
+<h2 class="cat wide" id="hjemmet">Hjemmet</h2>
+<style>
+.wlist{display:grid;gap:10px}
+.wi{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(10,15,20,.45)}
+.wi svg{width:34px;height:40px;flex:none}
+.wi b{font-family:"Inter Tight",sans-serif;font-size:18px;font-weight:600;color:#fff;display:block;line-height:1.2}
+.wi .when{margin-left:auto;text-align:right;font-weight:600;color:var(--mist);white-space:nowrap}
+.wi.soon .when{color:var(--rust)}
+</style>
+<section id="waste">
+  <div class="head"><h2>Affald</h2><span class="mute">Vejle Kommune</span></div>
+  <div class="wlist" id="wList"></div>
+</section>
 
 <style>
 .ha{display:grid;gap:10px}
@@ -216,6 +226,13 @@ a{color:inherit}
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/></svg><span><b>Roborock Q Revo S</b><span class="mute">Status, batteri og start/stop</span></span><span class="v">––</span></div>
   </div>
 </section>
+
+
+
+
+
+
+
 
 </main>
 <script>
@@ -284,7 +301,7 @@ const deg=n=>n.toFixed(1).replace('.',',').replace(',0','')+'°';
 
 async function loadWeather(){
   try{
-    const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
+    const u='https://api.open-meteo.com/v1/forecast?latitude=55.7615&longitude=9.5392'
       +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,is_day'
       +'&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,snowfall,is_day'
       +'&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,precipitation_sum'
