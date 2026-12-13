@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hjem">
+<meta name="theme-color" content="#16191c">
+<title>Hjem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#0b0d0f,#f2f4f5);--mute:light-dark(#56606a,#98a2ab);--line:light-dark(#b9c2ca,#2e353c);--red:#e8251a;--lo:light-dark(#2f7d4f,#5cc08a);--mid:light-dark(#8a96a1,#6b7680);--hi:#e8251a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:20px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+section{background:var(--panel);border-radius:18px;padding:18px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 14px;cursor:pointer}
+input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--red);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#top{display:grid;gap:6px;padding:24px 20px;position:relative}
+#clock{font-size:clamp(72px,22vw,150px);letter-spacing:-.03em}
+#date{font-size:20px;font-weight:600}
+#greet{font-size:15px;color:var(--mute)}
+#gear{position:absolute;top:12px;right:12px;width:44px;padding:0;border:0;color:var(--mute)}
+</style>
+<section id="top" class="wide">
+  <div id="greet">Hej</div>
+  <div id="clock" class="big">--:--</div>
+  <div id="date"></div>
+  <button id="gear" aria-label="Indstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+</section>
+
+<style>
+#settings{display:none;gap:14px}
+#settings.open{display:grid}
+#settings label{display:grid;gap:6px;font-weight:600}
+</style>
+<section id="settings" class="wide">
+  <h2>Indstillinger</h2>
+  <label>Google Kalender-link (embed)
+    <input id="sCal" placeholder="https://calendar.google.com/calendar/embed?src=…" autocomplete="off">
+  </label>
+  <label>Tillæg til elpris, kr/kWh (nettarif, elafgift, abonnement)
+    <input id="sAdd" inputmode="decimal" placeholder="0,00">
+  </label>
+  <p class="mute" style="margin:0">Gemmes kun på denne telefon, ikke i filen på GitHub.</p>
+  <div><button id="sSave">Gem</button></div>
+</section>
+
+<style>
+.now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.now .big{font-size:64px;letter-spacing:-.02em}
+.now svg{width:64px;height:64px;flex:none}
+.hours{display:flex;gap:4px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.hours div{flex:none;width:52px;text-align:center;font-size:13px;color:var(--mute)}
+.hours b{display:block;color:var(--ink);font-size:16px}
+.hours svg{width:26px;height:26px;display:block;margin:4px auto}
+.days{display:grid;gap:2px;margin-top:12px}
+.day{display:grid;grid-template-columns:5.5em 28px minmax(0,1fr) 3em;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.day svg{width:28px;height:28px}
+.range{height:6px;border-radius:3px;background:var(--line);position:relative}
+.range i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ink)}
+.day .t{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="weather">
+  <div class="head"><h2>Vejret i Vejle</h2><span class="mute" id="wUpd"></span></div>
+  <div class="now" id="wNow"><span class="mute">Henter vejr…</span></div>
+  <div class="hours" id="wHours"></div>
+  <div class="days" id="wDays"></div>
+  <p class="mute" style="margin:10px 0 0">Vejrdata: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a></p>
+</section>
+
+<style>
+.pnow{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.pnow .big{font-size:52px;letter-spacing:-.02em}
+.pnow small{font-size:16px;font-weight:600;color:var(--mute)}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:16px;position:relative}
+.chart div{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.chart .lo{background:var(--lo)}.chart .mid{background:var(--mid)}.chart .hi{background:var(--hi)}
+.chart .cur{outline:2px solid var(--ink);outline-offset:1px}
+.axis{display:flex;margin-top:6px;font-size:13px;color:var(--mute)}
+.axis span{flex:1;white-space:nowrap}
+.cheap{margin-top:12px;font-size:15px}
+</style>
+<section id="power">
+  <div class="head"><h2>Elpris, næste 48 timer</h2><span class="mute">DK1</span></div>
+  <div class="pnow" id="pNow"><span class="mute">Henter priser…</span></div>
+  <div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div>
+  <div class="axis" id="pAxis"></div>
+  <div class="cheap" id="pCheap"></div>
+  <p class="mute" style="margin:10px 0 0" id="pNote">Spotpris inkl. moms. Morgendagens priser kommer ca. kl. 13. Kilde: Energinet (energidataservice.dk).</p>
+</section>
+
+<style>
+#cal iframe{width:100%;height:420px;border:0;border-radius:12px;background:#fff}
+</style>
+<section id="cal">
+  <div class="head"><h2>Kalender</h2></div>
+  <div id="calBody"></div>
+</section>
+
+<style>
+.batt{display:flex;align-items:center;gap:16px}
+.batt svg{width:90px;height:44px;flex:none;color:var(--mute)}
+</style>
+<section>
+  <div class="head"><h2>ID.4 GTX</h2></div>
+  <div class="batt">
+    <svg viewBox="0 0 90 44" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="78" height="40" rx="7"/><rect x="82" y="14" width="6" height="16" rx="2" fill="currentColor" stroke="none"/><path d="M44 10 34 24h10l-4 12 12-16H42z" fill="currentColor" stroke="none"/></svg>
+    <div><div class="big" style="font-size:36px;color:var(--mute)">–– %</div><div class="mute">Kommer, når Home Assistant er sat op.</div></div>
+  </div>
+</section>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const kr=n=>n.toFixed(2).replace('.',',');
+
+// ---------- Ur ----------
+const days=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const dshort=['søn','man','tir','ons','tor','fre','lør'];
+const months=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-(t.getDay()+6)%7+3);const f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+(f.getDay()+6)%7)/7)};
+const tick=()=>{const d=new Date(),h=d.getHours();
+  $('clock').textContent=pad(h)+':'+pad(d.getMinutes());
+  const dn=days[d.getDay()];
+  $('date').textContent=dn[0].toUpperCase()+dn.slice(1)+' '+d.getDate()+'. '+months[d.getMonth()]+' · uge '+week(d);
+  $('greet').textContent=h<5?'God nat':h<10?'God morgen':h<12?'God formiddag':h<18?'God eftermiddag':'God aften';};
+tick();setInterval(tick,1000);
+
+// ---------- Indstillinger ----------
+$('gear').onclick=()=>$('settings').classList.toggle('open');
+$('sCal').value=load('hjem.cal','');
+$('sAdd').value=load('hjem.add','');
+$('sSave').onclick=()=>{save('hjem.cal',$('sCal').value.trim());save('hjem.add',$('sAdd').value.trim());$('settings').classList.remove('open');drawCal();loadPower()};
+
+// ---------- Vejr ----------
+const ic={
+ sun:'<circle cx="16" cy="16" r="6" fill="#f2b705"/><g stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g>',
+ part:'<circle cx="12" cy="12" r="5" fill="#f2b705"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0-1 8z" fill="#9aa6b2"/>',
+ cloud:'<path d="M8 25h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 25z" fill="#9aa6b2"/>',
+ fog:'<path d="M8 17h16a6 6 0 0 0-1-9 7 7 0 0 0-13 1 4 4 0 0 0-2 8z" fill="#9aa6b2"/><g stroke="#9aa6b2" stroke-width="2.4" stroke-linecap="round"><path d="M6 22h20M9 27h14"/></g>',
+ rain:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#9aa6b2"/><g stroke="#3a8dde" stroke-width="2.4" stroke-linecap="round"><path d="M11 23l-1.5 4M17 23l-1.5 4M23 23l-1.5 4"/></g>',
+ snow:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#9aa6b2"/><g fill="#7fc3ff"><circle cx="10" cy="25" r="2"/><circle cx="16" cy="28" r="2"/><circle cx="22" cy="25" r="2"/></g>',
+ storm:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#6b7680"/><path d="M17 19l-5 7h4l-2 5 6-8h-4l2-4z" fill="#f2b705"/>',
+ moon:'<path d="M20 5a11 11 0 1 0 7 19A9 9 0 0 1 20 5z" fill="#c9d3dc"/>'};
+const wmo=c=>c===0?['sun','Klart']:c<=2?['part','Let skyet']:c===3?['cloud','Overskyet']:c<=48?['fog','Tåge']:c<=57?['rain','Støvregn']:c<=67?['rain','Regn']:c<=77?['snow','Sne']:c<=82?['rain','Byger']:c<=86?['snow','Snebyger']:['storm','Torden'];
+const svg=(k,night)=>`<svg viewBox="0 0 32 32">${ic[night&&k==='sun'?'moon':k]}</svg>`;
+const rnd=n=>Math.round(n);
+
+async function loadWeather(){
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
+      +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation'
+      +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum'
+      +'&wind_speed_unit=ms&timezone=Europe%2FCopenhagen&forecast_days=6';
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+    const w=await r.json(),c=w.current,[k,txt]=wmo(c.weather_code);
+    $('wNow').innerHTML=`${svg(k,!c.is_day)}<div class="big">${rnd(c.temperature_2m)}°</div><div><b>${txt}</b><br><span class="mute">Føles som ${rnd(c.apparent_temperature)}° · vind ${rnd(c.wind_speed_10m)} m/s</span></div>`;
+    const h=w.hourly,nowH=c.time.slice(0,13);let i=h.time.findIndex(t=>t.slice(0,13)===nowH);if(i<0)i=0;
+    $('wHours').innerHTML=h.time.slice(i,i+24).map((t,j)=>{const n=i+j;return `<div>${j?t.slice(11,13):'Nu'}${svg(wmo(h.weather_code[n])[0],!h.is_day[n])}<b>${rnd(h.temperature_2m[n])}°</b>${h.precipitation_probability[n]>=20?h.precipitation_probability[n]+'%':'&nbsp;'}</div>`}).join('');
+    const d=w.daily,lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
+    $('wDays').innerHTML=d.time.map((t,j)=>{const dt=new Date(t+'T12:00');const a=(d.temperature_2m_min[j]-lo)/span*100,b=(d.temperature_2m_max[j]-lo)/span*100;
+      return `<div class="day"><span>${j?dshort[dt.getDay()]+' '+dt.getDate()+'.':'I dag'}</span>${svg(wmo(d.weather_code[j])[0])}<div class="range"><i style="left:${a}%;width:${Math.max(4,b-a)}%"></i></div><span class="t">${rnd(d.temperature_2m_min[j])}° / ${rnd(d.temperature_2m_max[j])}°</span></div>`}).join('');
+    const n=new Date();$('wUpd').textContent='Opdateret '+pad(n.getHours())+':'+pad(n.getMinutes());
+  }catch(e){$('wNow').innerHTML='<span class="err">Kunne ikke hente vejret lige nu. Prøver igen om lidt.</span>'}
+}
+
+// ---------- Elpris ----------
+const dkStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':00';
+async function loadPower(){
+  try{
+    const now=new Date(),start=new Date(now);start.setMinutes(0,0,0);const end=new Date(start.getTime()+48*36e5);
+    const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+dkStr(start)+'&end='+dkStr(end)
+      +'&filter='+encodeURIComponent('{"PriceArea":["DK1"]}')+'&sort=TimeDK%20asc&limit=500';
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+    const recs=(await r.json()).records||[];
+    if(!recs.length)throw new Error('tom');
+    const add=parseFloat(String(load('hjem.add','')).replace(',','.'))||0;
+    // Saml kvarterpriser til timepriser (kr/kWh inkl. moms + evt. tillæg)
+    const hrs=[];const map={};
+    for(const x of recs){const key=x.TimeDK.slice(0,13);if(!map[key]){map[key]={t:key,s:0,n:0};hrs.push(map[key])}map[key].s+=x.DayAheadPriceDKK;map[key].n++}
+    hrs.forEach(h=>h.p=h.s/h.n/1000*1.25+add);
+    const ps=hrs.map(h=>h.p),min=Math.min(...ps),max=Math.max(...ps),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
+    const lo=Math.min(0,min),rng=Math.max(.01,max-lo);
+    const curKey=dkStr(now).slice(0,13),cur=hrs.find(h=>h.t===curKey)||hrs[0];
+    const cls=p=>p<=min+(avg-min)*.6?'lo':p>=avg+(max-avg)*.4?'hi':'mid';
+    const lbl=t=>{const d=new Date(t+':00');return (d.getDate()!==now.getDate()?dshort[d.getDay()]+' ':'')+'kl. '+t.slice(11,13)};
+    $('pNow').innerHTML=`<div><div class="mute">Lige nu</div><div class="big">${kr(cur.p)} <small>kr/kWh</small></div></div><div class="mute">Laveste ${kr(min)} · højeste ${kr(max)}</div>`;
+    $('pChart').innerHTML=hrs.map(h=>`<div class="${cls(h.p)}${h===cur?' cur':''}" style="height:${Math.max(1,(h.p-lo)/rng*100)}%" title="${lbl(h.t)}: ${kr(h.p)} kr"></div>`).join('');
+    $('pAxis').innerHTML=hrs.map((h,j)=>`<span>${j%6===0?h.t.slice(11,13):''}</span>`).join('');
+    // Billigste sammenhængende 3 timer fra nu
+    let best=-1,bs=1e9;for(let j=hrs.indexOf(cur);j+3<=hrs.length;j++){const s=hrs[j].p+hrs[j+1].p+hrs[j+2].p;if(s<bs){bs=s;best=j}}
+    $('pCheap').innerHTML=best>=0?`Billigste 3 timer: <b>${lbl(hrs[best].t)}–${pad((+hrs[best].t.slice(11,13)+3)%24)}</b> (snit ${kr(bs/3)} kr/kWh)`:'';
+    $('pNote').textContent=(add?'Spotpris inkl. moms + dit tillæg på '+kr(add)+' kr/kWh. ':'Spotpris inkl. moms, uden nettarif og afgift. ')
+      +(hrs.length<30?'Morgendagens priser kommer ca. kl. 13. ':'')+'Kilde: Energinet (energidataservice.dk).';
+  }catch(e){$('pNow').innerHTML='<span class="err">Kunne ikke hente elpriser lige nu. Prøver igen om lidt.</span>'}
+}
+
+// ---------- Kalender ----------
+function drawCal(){
+  const raw=load('hjem.cal','');let ok=false,src='';
+  try{const u=new URL(raw);ok=u.hostname==='calendar.google.com';
+    if(ok){u.searchParams.set('mode','AGENDA');u.searchParams.set('showTitle','0');u.searchParams.set('showPrint','0');u.searchParams.set('showTabs','0');u.searchParams.set('showCalendars','0');u.searchParams.set('ctz','Europe/Copenhagen');src=u.toString()}}catch(e){}
+  $('calBody').innerHTML=ok?`<iframe src="${esc(src)}" loading="lazy" title="Google Kalender"></iframe>`
+    :'<p class="mute" style="margin:0">Tryk på tandhjulet øverst og indsæt dit Google Kalender-link for at se kalenderen her.</p>';
+}
+
+drawCal();loadWeather();loadPower();
+setInterval(()=>{loadWeather();loadPower()},30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower()}});
+}
+</script>
+</body>
+</html>
