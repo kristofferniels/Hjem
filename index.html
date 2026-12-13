@@ -77,6 +77,16 @@ a{color:inherit}
   <label>Nyhedskilde (RSS-link)
     <input id="sRss" placeholder="https://feeds.services.tv2.dk/api/feeds/nyheder/rss" autocomplete="off" autocapitalize="off">
   </label>
+  <div style="display:grid;gap:8px">
+    <div style="font-weight:600">Pendling (trafik)</div>
+    <div class="wrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <input id="sFrom" placeholder="Fra, fx Vejle" aria-label="Fra adresse" autocomplete="off">
+      <input id="sTo" placeholder="Til, fx Middelfart" aria-label="Til adresse" autocomplete="off">
+    </div>
+    <input id="sTT" placeholder="TomTom API-nøgle" aria-label="TomTom API-nøgle" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <select id="sTShow" aria-label="Hvornår vises trafik"><option value="am">Vis på hverdage kl. 5–10</option><option value="all">Vis altid</option><option value="off">Skjul</option></select>
+    <p class="mute" style="margin:0">Gratis nøgle: opret konto på developer.tomtom.com og kopier din API-nøgle.</p>
+  </div>
   <p class="mute" style="margin:0">Alt gemmes kun på denne telefon, ikke i filen på GitHub.</p>
   <div><button id="sSave">Gem</button></div>
 </section>
@@ -105,6 +115,28 @@ a{color:inherit}
 .cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
 .cheap svg{flex:none}
 </style>
+<style>
+#traffic .tt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#traffic .tt .big{font-size:52px;color:#fff;font-weight:500;letter-spacing:-.02em}
+#traffic .tt small{font-size:18px;color:var(--mute)}
+.delay{font-weight:600;color:var(--mist)}.delay.bad{color:var(--rust)}
+.road{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:18px;background:rgba(10,15,20,.45)}
+.road i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--mist)}
+.road.mid i{background:#e0a45a}.road.hi i{background:var(--rust)}
+.inc{list-style:none;margin:12px 0 0;padding:0}
+.inc li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--edge)}
+.inc li:first-child{border-top:0}
+.inc .tag{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(127,179,184,.16);color:var(--mist);height:fit-content}
+.inc .tag.bad{background:rgba(198,96,31,.2);color:#f0915a}
+</style>
+<section id="traffic" class="wide" hidden>
+  <div class="head"><h2 id="tHead">Pendling</h2><span class="mute" id="tUpd"></span></div>
+  <div id="tBody"><span class="mute">Henter trafik…</span></div>
+  <div class="road" id="tRoad" hidden></div>
+  <ul class="inc" id="tInc"></ul>
+  <p class="mute" style="margin:12px 0 0">Trafik: TomTom. Glatføre er beregnet ud fra vejrudsigten, ikke en officiel melding. Se også <a href="https://trafikinfo.dk">trafikinfo.dk</a>.</p>
+</section>
+
 <section id="power">
   <div class="pnow">
     <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div><div class="mute" id="pHint" style="font-size:12px;opacity:.7">Tryk eller træk på grafen for at se en time</div></div>
@@ -237,11 +269,11 @@ function drawWasteRows(){
 const DEF_STK='OMXCOP:OMXC25, OMXCOP:NOVO_B, OMXCOP:MAERSK_B, OMXCOP:DSV, OMXCOP:VWS, OMXCOP:DANSKE';
 const DEF_RSS='https://feeds.services.tv2.dk/api/feeds/nyheder/rss';
 const FALLBACK_RSS='https://www.dr.dk/nyheder/service/feeds/senestenyt';
-const openSettings=()=>{drawWasteRows();$('sAdd').value=load('hjem.add','');$('sStk').value=load('hjem.stk',DEF_STK);$('sRss').value=load('hjem.rss2',DEF_RSS);$('settings').classList.toggle('open')};
+const openSettings=()=>{drawWasteRows();$('sAdd').value=load('hjem.add','');$('sStk').value=load('hjem.stk',DEF_STK);$('sRss').value=load('hjem.rss2',DEF_RSS);$('sFrom').value=load('hjem.from','Vejle');$('sTo').value=load('hjem.to','Middelfart');$('sTT').value=load('hjem.tt','');$('sTShow').value=load('hjem.tshow','am');$('settings').classList.toggle('open')};
 $('gear').onclick=openSettings;
 $('sSave').onclick=()=>{
   const w=getWaste();document.querySelectorAll('#wasteRows [data-k]').forEach(el=>{const r=w[+el.dataset.i];r[el.dataset.k]=el.dataset.k==='i'?+el.value:el.value.trim()});
-  save('hjem.waste',JSON.stringify(w));save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss2',$('sRss').value.trim()||DEF_RSS);
+  save('hjem.waste',JSON.stringify(w));save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss2',$('sRss').value.trim()||DEF_RSS);save('hjem.from',$('sFrom').value.trim()||'Vejle');save('hjem.to',$('sTo').value.trim()||'Middelfart');save('hjem.tt',$('sTT').value.trim());save('hjem.tshow',$('sTShow').value);loadTraffic(true);
   $('settings').classList.remove('open');drawWaste();loadPower();drawStocks();loadNews()};
 
 // ---------- Vejr ----------
@@ -263,7 +295,7 @@ async function loadWeather(){
   try{
     const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
       +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
-      +'&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,is_day'
+      +'&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,snowfall,is_day'
       +'&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration'
       +'&wind_speed_unit=ms&timezone=Europe%2FCopenhagen&forecast_days=6';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
@@ -287,6 +319,7 @@ async function loadWeather(){
     const d=w.daily,lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
     $('wDays').innerHTML=d.time.map((t,j)=>{const dt=new Date(t+'T12:00');const a=(d.temperature_2m_min[j]-lo)/span*100,b=(d.temperature_2m_max[j]-lo)/span*100;
       return `<div class="day"><span>${j?dshort[dt.getDay()]+' '+dt.getDate()+'.':'I dag'}</span>${svg(wmo(d.weather_code[j])[0])}<div class="range"><i style="left:${a}%;width:${Math.max(4,b-a)}%"></i></div><span class="t">${rnd(d.temperature_2m_min[j])}° / ${rnd(d.temperature_2m_max[j])}°</span></div>`}).join('');
+    drawRoad();
     const n=new Date();$('wUpd').textContent='Opdateret '+pad(n.getHours())+':'+pad(n.getMinutes());
   }catch(e){$('hdrW').innerHTML='<span class="err">Vejret kunne ikke hentes.</span>'}
 }
@@ -403,10 +436,63 @@ async function loadNews(){
     return `<li><a href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><span>${isNaN(x.d)?'':ago(x.d)}</span></a></li>`}).join('');
 }
 
-drawWaste();loadWeather();loadPower();drawStocks();loadNews();
+
+// ---------- Trafik (TomTom) + glatføre ud fra vejret ----------
+const showTraffic=()=>{const m=load('hjem.tshow','am');if(m==='off')return false;if(m==='all')return true;
+  const d=new Date(),h=d.getHours(),wd=d.getDay();return wd>=1&&wd<=5&&h>=5&&h<10};
+function drawRoad(){
+  if(!W)return;const h=W.hourly,nowH=W.current.time.slice(0,13);let i=h.time.findIndex(t=>t.slice(0,13)===nowH);if(i<0)i=0;
+  let lvl=0,why='';
+  for(let n=i;n<Math.min(i+4,h.time.length);n++){const T=h.temperature_2m[n],P=h.precipitation[n],S=h.snowfall[n]||0,H=h.relative_humidity_2m[n];
+    if(T<=0.5&&(P>0.1||S>0)){lvl=2;why=S>0?'Sne og frost':'Nedbør på frossen vej';break}
+    if(T<=1.5&&(P>0||H>=92)&&lvl<1){lvl=1;why=P>0?'Nedbør omkring frysepunktet':'Høj luftfugtighed og frost, risiko for rimfrost'}}
+  const tmin=Math.min(...h.temperature_2m.slice(i,i+4));
+  const el=$('tRoad');el.hidden=false;el.className='road'+(lvl===2?' hi':lvl===1?' mid':'');
+  el.innerHTML=`<i></i><div><b>${lvl===2?'Høj risiko for glatte veje':lvl===1?'Mulig glat vej':'Ingen tegn på glatføre'}</b><br><span class="mute">${why||'Næste 3 timer'} · laveste ${deg(tmin)}</span></div>`;
+}
+const CAT={1:'Ulykke',2:'Tåge',3:'Farlige forhold',4:'Regn',5:'Is på vejen',6:'Kø',7:'Spærret spor',8:'Vej lukket',9:'Vejarbejde',10:'Blæst',11:'Oversvømmelse',14:'Holdende bil'};
+async function geo(q,key){const ck='hjem.geo.'+q.toLowerCase();try{const c=JSON.parse(load(ck,'null'));if(c)return c}catch(e){}
+  const r=await fetch('https://api.tomtom.com/search/2/geocode/'+encodeURIComponent(q)+'.json?countrySet=DK&limit=1&key='+encodeURIComponent(key));
+  if(!r.ok)throw new Error('adresse '+r.status);const j=await r.json();const p=j.results&&j.results[0]&&j.results[0].position;if(!p)throw new Error('kunne ikke finde "'+q+'"');
+  const c={lat:p.lat,lon:p.lon};save(ck,JSON.stringify(c));return c}
+let tLast=0;
+async function loadTraffic(force){
+  const card=$('traffic');card.hidden=!showTraffic();if(card.hidden)return;
+  if(!force&&Date.now()-tLast<5*6e4)return;tLast=Date.now();
+  const key=String(load('hjem.tt','')),from=String(load('hjem.from','Vejle')),to=String(load('hjem.to','Middelfart'));
+  $('tHead').textContent=from+' → '+to;drawRoad();
+  if(!key){$('tBody').innerHTML='<p class="mute" style="margin:0">Indsæt en gratis TomTom API-nøgle under tandhjulet for at se rejsetid og trafikmeldinger.</p>';return}
+  try{
+    const [a,b]=await Promise.all([geo(from,key),geo(to,key)]);
+    const r=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${a.lat},${a.lon}:${b.lat},${b.lon}/json?traffic=true&travelMode=car&routeType=fastest&computeTravelTimeFor=all&key=${encodeURIComponent(key)}`);
+    if(!r.ok)throw new Error('rute '+r.status);
+    const rt=(await r.json()).routes[0],sm=rt.summary,pts=rt.legs.flatMap(l=>l.points);
+    const min=s=>Math.round(s/60),arr=new Date(sm.arrivalTime),dly=min(sm.trafficDelayInSeconds||0);
+    $('tBody').innerHTML=`<div class="tt"><div class="big">${min(sm.travelTimeInSeconds)} <small>min</small></div>
+      <span class="delay${dly>=5?' bad':''}">${dly>0?'+'+dly+' min pga. trafik':'Ingen forsinkelse'}</span></div>
+      <div class="mute">Kører du nu, er du fremme kl. ${pad(arr.getHours())}:${pad(arr.getMinutes())} · ${Math.round(sm.lengthInMeters/1000)} km</div>`;
+    // Hændelser langs ruten
+    const la=pts.map(p=>p.latitude),lo=pts.map(p=>p.longitude),m=.02;
+    const bbox=[Math.min(...lo)-m,Math.min(...la)-m,Math.max(...lo)+m,Math.max(...la)+m].map(v=>v.toFixed(4)).join(',');
+    const fields='{incidents{geometry{type,coordinates},properties{iconCategory,magnitudeOfDelay,events{description},from,to,delay,roadNumbers}}}';
+    const ri=await fetch(`https://api.tomtom.com/traffic/services/5/incidentDetails?bbox=${bbox}&fields=${encodeURIComponent(fields)}&language=da-DK&timeValidityFilter=present&key=${encodeURIComponent(key)}`);
+    if(!ri.ok)throw new Error('hændelser '+ri.status);
+    const inc=(await ri.json()).incidents||[];
+    const sub=pts,cos=Math.cos(la[0]*Math.PI/180);
+    const near=g=>{const cs=g.type==='Point'?[g.coordinates]:g.coordinates;return cs.some(([x,y])=>sub.some(p=>{const dx=(x-p.longitude)*111320*cos,dy=(y-p.latitude)*110540;return dx*dx+dy*dy<500*500}))};
+    const list=inc.filter(x=>x.geometry&&near(x.geometry)).map(x=>x.properties).sort((p,q)=>(q.magnitudeOfDelay||0)-(p.magnitudeOfDelay||0)).slice(0,6);
+    $('tInc').innerHTML=list.length?list.map(p=>{const bad=[1,5,6,8].includes(p.iconCategory)||p.magnitudeOfDelay>=3;
+      const d=(p.events||[]).map(e=>e.description).filter(Boolean).join(', ');
+      return `<li><span class="tag${bad?' bad':''}">${esc(CAT[p.iconCategory]||'Melding')}</span><div><b>${esc((p.roadNumbers||[]).join('/')||'')}${p.roadNumbers&&p.roadNumbers.length?' · ':''}${esc(d)}</b><br><span class="mute">${esc(p.from||'')}${p.to?' → '+esc(p.to):''}${p.delay?' · +'+Math.round(p.delay/60)+' min':''}</span></div></li>`}).join('')
+      :'<li class="mute">Ingen trafikmeldinger på ruten lige nu.</li>';
+    const n=new Date();$('tUpd').textContent='Opdateret '+pad(n.getHours())+':'+pad(n.getMinutes());
+  }catch(e){$('tBody').innerHTML='<span class="err">Kunne ikke hente trafik. Fejl: '+esc(e.message||e)+'</span>'}
+}
+
+drawWaste();loadWeather();loadPower();drawStocks();loadNews();loadTraffic(true);
 setInterval(()=>{loadWeather();loadPower();loadNews();drawWaste()},30*60*1000);
-setInterval(()=>{if(HRS.length)drawPower()},60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower();loadNews();drawWaste()}});
+setInterval(()=>{if(HRS.length)drawPower();loadTraffic(false)},60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadTraffic(false);loadWeather();loadPower();loadNews();drawWaste()}});
 }
 </script>
 </body>
