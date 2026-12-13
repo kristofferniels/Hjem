@@ -6,26 +6,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hjem">
-<meta name="theme-color" content="#16191c">
+<meta name="theme-color" content="#0A0F14">
 <title>Hjem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#0b0d0f,#f2f4f5);--mute:light-dark(#56606a,#98a2ab);--line:light-dark(#b9c2ca,#2e353c);--red:#e8251a;--lo:light-dark(#2f7d4f,#5cc08a);--mid:light-dark(#8a96a1,#6b7680);--hi:#e8251a}
+:root{color-scheme:dark;--bg:#0A0F14;--deep:#0F3D3E;--teal:#2E6F73;--mist:#7FB3B8;--sand:#EADCC8;--rust:#C6601F;--card:rgba(15,61,62,.28);--edge:rgba(127,179,184,.16);--mute:rgba(234,220,200,.6)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--sand);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(60% 40% at 0% 0%,rgba(198,96,31,.22),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(46,111,115,.35),transparent 70%),var(--bg);background-attachment:fixed}
 main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
-h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h2{font-size:20px}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
-section{background:var(--panel);border-radius:18px;padding:18px}
-button,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 14px;cursor:pointer}
-input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:19px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+section{background:var(--card);border:1px solid var(--edge);border-radius:28px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:rgba(127,179,184,.08);padding:0 14px;cursor:pointer}
+input,select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(10,15,20,.6);padding:10px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+a{color:inherit}
 .mute{color:var(--mute);font-size:14px}
-.err{color:var(--red);font-size:14px}
+.err{color:#f08a55;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,28 +35,38 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <main>
 
 <style>
-#top{display:grid;gap:6px;padding:24px 20px;position:relative}
-#clock{font-size:clamp(72px,22vw,150px);letter-spacing:-.03em}
-#date{font-size:20px;font-weight:600}
-#greet{font-size:15px;color:var(--mute)}
-#gear{position:absolute;top:12px;right:12px;width:44px;padding:0;border:0;color:var(--mute)}
+#top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:22px;position:relative;background:rgba(10,15,20,.55)}
+@media(min-width:560px){#top{grid-template-columns:auto auto minmax(0,1fr);align-items:center}#top>div+div{border-left:1px solid var(--edge);padding-left:22px}}
+#clock{font-size:clamp(64px,18vw,88px);font-weight:700;letter-spacing:-.03em;color:#fff}
+#date{color:var(--mute);font-size:15px}
+.chip{display:flex;align-items:center;gap:14px}
+.chip svg{width:44px;height:44px;flex:none}
+.chip .big{font-size:30px;color:#fff}
+.chip b{font-family:"Inter Tight",sans-serif;font-size:20px;font-weight:600;color:#fff;display:block;line-height:1.15}
+#gear{position:absolute;top:12px;right:12px;width:44px;padding:0;border:0;background:none;color:var(--mute)}
 </style>
 <section id="top" class="wide">
-  <div id="greet">Hej</div>
-  <div id="clock" class="big">--:--</div>
-  <div id="date"></div>
+  <div><div id="clock" class="big">--:--</div><div id="date"></div></div>
+  <div class="chip" id="hdrW"><span class="mute">Henter vejr…</span></div>
+  <div class="chip" id="hdrT"></div>
   <button id="gear" aria-label="Indstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
 </section>
 
 <style>
-#settings{display:none;gap:14px}
+#settings{display:none;gap:16px}
 #settings.open{display:grid}
 #settings label{display:grid;gap:6px;font-weight:600}
+.wrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px}
 </style>
 <section id="settings" class="wide">
   <h2>Indstillinger</h2>
-  <label hidden>Google Kalender-link (embed)
-    <input id="sCal" placeholder="https://calendar.google.com/calendar/embed?src=…" autocomplete="off">
+  <div>
+    <div style="font-weight:600;margin-bottom:6px">Affald: navn, en kendt tømmedato og hvor ofte</div>
+    <div id="wasteRows" style="display:grid;gap:8px"></div>
+    <p class="mute" style="margin:6px 0 0">Find datoerne i appen "Affald Vejle" eller på vejle.dk. Tom linje = ikke vist.</p>
+  </div>
+  <label>Tillæg til elpris, kr/kWh (nettarif, elafgift, abonnement)
+    <input id="sAdd" inputmode="decimal" placeholder="0,00">
   </label>
   <label>Aktier (TradingView-koder, adskilt af komma)
     <input id="sStk" placeholder="OMXCOP:NOVO_B, OMXCOP:VWS" autocomplete="off" autocapitalize="characters">
@@ -62,63 +74,68 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   <label>Nyhedskilde (RSS-link)
     <input id="sRss" placeholder="https://borsen.dk/rss" autocomplete="off" autocapitalize="off">
   </label>
-  <label>Tillæg til elpris, kr/kWh (nettarif, elafgift, abonnement)
-    <input id="sAdd" inputmode="decimal" placeholder="0,00">
-  </label>
-  <p class="mute" style="margin:0">Gemmes kun på denne telefon, ikke i filen på GitHub.</p>
+  <p class="mute" style="margin:0">Alt gemmes kun på denne telefon, ikke i filen på GitHub.</p>
   <div><button id="sSave">Gem</button></div>
 </section>
 
 <style>
-.now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.now .big{font-size:64px;letter-spacing:-.02em}
-.now svg{width:64px;height:64px;flex:none}
-.hours{display:flex;gap:4px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.pnow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pnow .big{font-size:56px;font-weight:500;color:#fff;letter-spacing:-.02em}
+.pnow small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0}
+.seg{display:flex;background:rgba(10,15,20,.55);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-width:92px;border-radius:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--sand);color:var(--bg);font-weight:600}
+.seg button:disabled{opacity:.35}
+.chart{display:flex;align-items:flex-end;gap:3px;height:190px;margin-top:18px}
+.chart div{flex:1;border-radius:99px;min-height:8px}
+.chart .lo{background:var(--mist)}.chart .mid{background:var(--teal)}.chart .hi{background:var(--rust)}
+.chart .cur{outline:3px solid var(--sand);outline-offset:2px}
+.chart .past{opacity:.35}
+.axis{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.cheap{margin-top:16px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,var(--rust),#d9772f);color:#fff;font-weight:600;display:flex;gap:10px;align-items:center}
+.cheap svg{flex:none}
+</style>
+<section id="power">
+  <div class="pnow">
+    <div><div class="big" id="pBig">–,–– <small>kr/kWh</small></div><div class="mute" id="pSub">nu</div></div>
+    <div class="seg" role="group" aria-label="Vælg dag"><button id="dToday" aria-pressed="true">I dag</button><button id="dTom" aria-pressed="false">I morgen</button></div>
+  </div>
+  <div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div>
+  <div class="axis"><span>00</span><span id="pMin"></span><span>23</span></div>
+  <div class="cheap" id="pCheap" hidden></div>
+  <p class="mute" style="margin:12px 0 0" id="pNote"></p>
+</section>
+
+<style>
+.wlist{display:grid;gap:10px}
+.wi{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(10,15,20,.45)}
+.wi svg{width:34px;height:40px;flex:none}
+.wi b{font-family:"Inter Tight",sans-serif;font-size:18px;font-weight:600;color:#fff;display:block;line-height:1.2}
+.wi .when{margin-left:auto;text-align:right;font-weight:600;color:var(--mist);white-space:nowrap}
+.wi.soon .when{color:var(--rust)}
+</style>
+<section id="waste">
+  <div class="head"><h2>Affald</h2><span class="mute">Vejle Kommune</span></div>
+  <div class="wlist" id="wList"></div>
+</section>
+
+<style>
+.hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .hours div{flex:none;width:52px;text-align:center;font-size:13px;color:var(--mute)}
-.hours b{display:block;color:var(--ink);font-size:16px}
+.hours b{display:block;color:#fff;font-size:16px;font-weight:600}
 .hours svg{width:26px;height:26px;display:block;margin:4px auto}
-.days{display:grid;gap:2px;margin-top:12px}
-.day{display:grid;grid-template-columns:5.5em 28px minmax(0,1fr) 3em;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.days{display:grid;margin-top:12px}
+.day{display:grid;grid-template-columns:5.2em 28px minmax(0,1fr) 5.4em;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--edge)}
 .day svg{width:28px;height:28px}
-.range{height:6px;border-radius:3px;background:var(--line);position:relative}
-.range i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ink)}
+.range{height:6px;border-radius:3px;background:rgba(127,179,184,.18);position:relative}
+.range i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--mist),var(--rust))}
 .day .t{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <section id="weather">
   <div class="head"><h2>Vejret i Vejle</h2><span class="mute" id="wUpd"></span></div>
-  <div class="now" id="wNow"><span class="mute">Henter vejr…</span></div>
   <div class="hours" id="wHours"></div>
   <div class="days" id="wDays"></div>
-  <p class="mute" style="margin:10px 0 0">Vejrdata: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a></p>
-</section>
-
-<style>
-.pnow{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
-.pnow .big{font-size:52px;letter-spacing:-.02em}
-.pnow small{font-size:16px;font-weight:600;color:var(--mute)}
-.chart{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:16px;position:relative}
-.chart div{flex:1;border-radius:2px 2px 0 0;min-height:2px}
-.chart .lo{background:var(--lo)}.chart .mid{background:var(--mid)}.chart .hi{background:var(--hi)}
-.chart .cur{outline:2px solid var(--ink);outline-offset:1px}
-.axis{display:flex;margin-top:6px;font-size:13px;color:var(--mute)}
-.axis span{flex:1;white-space:nowrap}
-.cheap{margin-top:12px;font-size:15px}
-</style>
-<section id="power">
-  <div class="head"><h2>Elpris, næste 48 timer</h2><span class="mute">DK1</span></div>
-  <div class="pnow" id="pNow"><span class="mute">Henter priser…</span></div>
-  <div class="chart" id="pChart" role="img" aria-label="Elpris pr. time"></div>
-  <div class="axis" id="pAxis"></div>
-  <div class="cheap" id="pCheap"></div>
-  <p class="mute" style="margin:10px 0 0" id="pNote">Spotpris inkl. moms. Morgendagens priser kommer ca. kl. 13. Kilde: Energinet (energidataservice.dk).</p>
-</section>
-
-<style>
-#cal iframe{width:100%;height:420px;border:0;border-radius:12px;background:#fff}
-</style>
-<section id="cal" hidden>
-  <div class="head"><h2>Kalender</h2></div>
-  <div id="calBody"></div>
+  <p class="mute" style="margin:10px 0 0">Vejrdata: <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
 </section>
 
 <style>
@@ -131,10 +148,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 
 <style>
 #news ol{list-style:none;margin:0;padding:0}
-#news li{border-top:1px solid var(--line)}
+#news li{border-top:1px solid var(--edge)}
 #news li:first-child{border-top:0}
-#news a{display:block;padding:12px 0;color:inherit;text-decoration:none}
-#news a b{display:block;font-size:17px;line-height:1.3}
+#news a{display:block;padding:12px 0;text-decoration:none}
+#news a b{display:block;font-size:17px;line-height:1.3;color:#fff;font-weight:600}
 #news a span{font-size:14px;color:var(--mute)}
 </style>
 <section id="news">
@@ -144,12 +161,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 
 <style>
 .batt{display:flex;align-items:center;gap:16px}
-.batt svg{width:90px;height:44px;flex:none;color:var(--mute)}
+.batt svg{width:90px;height:44px;flex:none;color:var(--teal)}
 </style>
 <section>
   <div class="head"><h2>ID.4 GTX</h2></div>
   <div class="batt">
-    <svg viewBox="0 0 90 44" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="78" height="40" rx="7"/><rect x="82" y="14" width="6" height="16" rx="2" fill="currentColor" stroke="none"/><path d="M44 10 34 24h10l-4 12 12-16H42z" fill="currentColor" stroke="none"/></svg>
+    <svg viewBox="0 0 90 44" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="78" height="40" rx="9"/><rect x="82" y="14" width="6" height="16" rx="2" fill="currentColor" stroke="none"/><path d="M44 10 34 24h10l-4 12 12-16H42z" fill="currentColor" stroke="none"/></svg>
     <div><div class="big" style="font-size:36px;color:var(--mute)">–– %</div><div class="mute">Kommer, når Home Assistant er sat op.</div></div>
   </div>
 </section>
@@ -163,128 +180,151 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const kr=n=>n.toFixed(2).replace('.',',');
-
-// ---------- Ur ----------
 const days=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const dshort=['søn','man','tir','ons','tor','fre','lør'];
 const months=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
-const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-(t.getDay()+6)%7+3);const f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+(f.getDay()+6)%7)/7)};
-const tick=()=>{const d=new Date(),h=d.getHours();
-  $('clock').textContent=pad(h)+':'+pad(d.getMinutes());
-  const dn=days[d.getDay()];
-  $('date').textContent=dn[0].toUpperCase()+dn.slice(1)+' '+d.getDate()+'. '+months[d.getMonth()]+' · uge '+week(d);
-  $('greet').textContent=h<5?'God nat':h<10?'God morgen':h<12?'God formiddag':h<18?'God eftermiddag':'God aften';};
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+
+// ---------- Ur ----------
+const tick=()=>{const d=new Date();
+  $('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  const dn=days[d.getDay()];$('date').textContent=dn[0].toUpperCase()+dn.slice(1)+' '+d.getDate()+'. '+months[d.getMonth()];};
 tick();setInterval(tick,1000);
 
+// ---------- Affald ----------
+const BIN=['#2E6F73','#7FB3B8','#C6601F','#EADCC8'];
+const DEF_WASTE=JSON.stringify([{n:'Rest/mad',d:'',i:14},{n:'Papir/plast',d:'',i:28},{n:'Glas/metal',d:'',i:28},{n:'',d:'',i:14}]);
+const getWaste=()=>{try{const a=JSON.parse(load('hjem.waste',DEF_WASTE));return Array.isArray(a)?a:JSON.parse(DEF_WASTE)}catch(e){return JSON.parse(DEF_WASTE)}};
+const binSvg=c=>`<svg viewBox="0 0 34 40"><rect x="3" y="3" width="28" height="6" rx="2" fill="${c}"/><path d="M5 11h24l-2 26a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="${c}" opacity=".85"/><path d="M12 15v18M17 15v18M22 15v18" stroke="#0A0F14" stroke-opacity=".35" stroke-width="2"/></svg>`;
+function nextPick(w){if(!w.d)return null;const d0=new Date(w.d+'T00:00');if(isNaN(d0))return null;const t=midnight(new Date());const n=Math.max(1,+w.i||14);
+  if(d0>=t)return d0;const k=Math.ceil((t-d0)/864e5/n);const r=new Date(d0);r.setDate(r.getDate()+k*n);return r}
+const until=d=>{const n=Math.round((d-midnight(new Date()))/864e5);return n===0?'i dag':n===1?'i morgen':'om '+n+' dage'};
+function drawWaste(){
+  const list=getWaste().map((w,i)=>({...w,c:BIN[i%4],nx:nextPick(w)})).filter(w=>w.n&&w.nx).sort((a,b)=>a.nx-b.nx);
+  if(!list.length){$('wList').innerHTML='<p class="mute" style="margin:0">Tryk på tandhjulet og indtast en tømmedato for hver affaldstype.</p>';
+    $('hdrT').innerHTML='';return}
+  const dl=d=>dshort[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1);
+  $('wList').innerHTML=list.map(w=>{const u=until(w.nx);return `<div class="wi${/i dag|i morgen/.test(u)?' soon':''}">${binSvg(w.c)}<div><b>${esc(w.n)}</b><span class="mute">${dl(w.nx)}</span></div><span class="when">${u}</span></div>`}).join('');
+  const f=list[0];$('hdrT').innerHTML=`${binSvg(f.c)}<div><b>${esc(f.n)}</b><span class="mute">${dl(f.nx)} · ${until(f.nx)}</span></div>`;
+}
+function drawWasteRows(){
+  const ivs=[7,14,21,28,42,56];
+  $('wasteRows').innerHTML=getWaste().map((w,i)=>`<div class="wrow"><input data-k="n" data-i="${i}" value="${esc(w.n)}" placeholder="Fx Rest/mad" aria-label="Affaldstype ${i+1}"><input type="date" data-k="d" data-i="${i}" value="${esc(w.d)}" aria-label="Tømmedato ${i+1}"><select data-k="i" data-i="${i}" aria-label="Interval ${i+1}">${ivs.map(v=>`<option value="${v}"${+w.i===v?' selected':''}>Hver ${v===7?'uge':v/7+'. uge'}</option>`).join('')}</select></div>`).join('');
+}
+
 // ---------- Indstillinger ----------
-$('gear').onclick=()=>$('settings').classList.toggle('open');
-$('sCal').value=load('hjem.cal','');
-$('sAdd').value=load('hjem.add','');
 const DEF_STK='OMXCOP:OMXC25, OMXCOP:NOVO_B, OMXCOP:MAERSK_B, OMXCOP:DSV, OMXCOP:VWS, OMXCOP:DANSKE';
 const DEF_RSS='https://borsen.dk/rss';
 const FALLBACK_RSS='https://www.dr.dk/nyheder/service/feeds/penge';
-$('sStk').value=load('hjem.stk',DEF_STK);
-$('sRss').value=load('hjem.rss',DEF_RSS);
-$('sSave').onclick=()=>{save('hjem.cal',$('sCal').value.trim());save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss',$('sRss').value.trim()||DEF_RSS);$('settings').classList.remove('open');loadPower();drawStocks();loadNews()};
+const openSettings=()=>{drawWasteRows();$('sAdd').value=load('hjem.add','');$('sStk').value=load('hjem.stk',DEF_STK);$('sRss').value=load('hjem.rss',DEF_RSS);$('settings').classList.toggle('open')};
+$('gear').onclick=openSettings;
+$('sSave').onclick=()=>{
+  const w=getWaste();document.querySelectorAll('#wasteRows [data-k]').forEach(el=>{const r=w[+el.dataset.i];r[el.dataset.k]=el.dataset.k==='i'?+el.value:el.value.trim()});
+  save('hjem.waste',JSON.stringify(w));save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss',$('sRss').value.trim()||DEF_RSS);
+  $('settings').classList.remove('open');drawWaste();loadPower();drawStocks();loadNews()};
 
 // ---------- Vejr ----------
 const ic={
- sun:'<circle cx="16" cy="16" r="6" fill="#f2b705"/><g stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g>',
- part:'<circle cx="12" cy="12" r="5" fill="#f2b705"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0-1 8z" fill="#9aa6b2"/>',
- cloud:'<path d="M8 25h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 25z" fill="#9aa6b2"/>',
- fog:'<path d="M8 17h16a6 6 0 0 0-1-9 7 7 0 0 0-13 1 4 4 0 0 0-2 8z" fill="#9aa6b2"/><g stroke="#9aa6b2" stroke-width="2.4" stroke-linecap="round"><path d="M6 22h20M9 27h14"/></g>',
- rain:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#9aa6b2"/><g stroke="#3a8dde" stroke-width="2.4" stroke-linecap="round"><path d="M11 23l-1.5 4M17 23l-1.5 4M23 23l-1.5 4"/></g>',
- snow:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#9aa6b2"/><g fill="#7fc3ff"><circle cx="10" cy="25" r="2"/><circle cx="16" cy="28" r="2"/><circle cx="22" cy="25" r="2"/></g>',
- storm:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="#6b7680"/><path d="M17 19l-5 7h4l-2 5 6-8h-4l2-4z" fill="#f2b705"/>',
- moon:'<path d="M20 5a11 11 0 1 0 7 19A9 9 0 0 1 20 5z" fill="#c9d3dc"/>'};
-const wmo=c=>c===0?['sun','Klart']:c<=2?['part','Let skyet']:c===3?['cloud','Overskyet']:c<=48?['fog','Tåge']:c<=57?['rain','Støvregn']:c<=67?['rain','Regn']:c<=77?['snow','Sne']:c<=82?['rain','Byger']:c<=86?['snow','Snebyger']:['storm','Torden'];
+ sun:'<circle cx="16" cy="16" r="6" fill="#EADCC8"/><g stroke="#EADCC8" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g>',
+ part:'<g fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M4.5 6l1.4 1.4M3 12h2M18.1 6l-1.4 1.4"/><path d="M10 27h14a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0-1 8z" fill="#0A0F14"/></g>',
+ cloud:'<path d="M8 25h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 25z" fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linejoin="round"/>',
+ fog:'<g fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linecap="round"><path d="M8 17h16a6 6 0 0 0-1-9 7 7 0 0 0-13 1 4 4 0 0 0-2 8z"/><path d="M6 22h20M9 27h14"/></g>',
+ rain:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linejoin="round"/><g stroke="#7FB3B8" stroke-width="2.2" stroke-linecap="round"><path d="M11 23l-1.5 4M17 23l-1.5 4M23 23l-1.5 4"/></g>',
+ snow:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linejoin="round"/><g fill="#7FB3B8"><circle cx="10" cy="25" r="1.8"/><circle cx="16" cy="28" r="1.8"/><circle cx="22" cy="25" r="1.8"/></g>',
+ storm:'<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z" fill="none" stroke="#EADCC8" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 19l-5 7h4l-2 5 6-8h-4l2-4z" fill="#C6601F"/>',
+ moon:'<path d="M20 5a11 11 0 1 0 7 19A9 9 0 0 1 20 5z" fill="none" stroke="#EADCC8" stroke-width="1.8"/>'};
+const wmo=c=>c===0?['sun','Klart']:c<=2?['part','Delvis skyet']:c===3?['cloud','Overskyet']:c<=48?['fog','Tåge']:c<=57?['rain','Støvregn']:c<=67?['rain','Regn']:c<=77?['snow','Sne']:c<=82?['rain','Byger']:c<=86?['snow','Snebyger']:['storm','Torden'];
 const svg=(k,night)=>`<svg viewBox="0 0 32 32">${ic[night&&k==='sun'?'moon':k]}</svg>`;
 const rnd=n=>Math.round(n);
+const deg=n=>n.toFixed(1).replace('.',',').replace(',0','')+'°';
 
 async function loadWeather(){
   try{
     const u='https://api.open-meteo.com/v1/forecast?latitude=55.7113&longitude=9.5357'
-      +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation'
+      +'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
       +'&hourly=temperature_2m,weather_code,precipitation_probability,is_day'
-      +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum'
+      +'&daily=weather_code,temperature_2m_max,temperature_2m_min'
       +'&wind_speed_unit=ms&timezone=Europe%2FCopenhagen&forecast_days=6';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
     const w=await r.json(),c=w.current,[k,txt]=wmo(c.weather_code);
-    $('wNow').innerHTML=`${svg(k,!c.is_day)}<div class="big">${rnd(c.temperature_2m)}°</div><div><b>${txt}</b><br><span class="mute">Føles som ${rnd(c.apparent_temperature)}° · vind ${rnd(c.wind_speed_10m)} m/s</span></div>`;
+    $('hdrW').innerHTML=`${svg(k,!c.is_day)}<div><div class="big">${deg(c.temperature_2m)}</div><span class="mute">${txt} · ${rnd(c.wind_speed_10m)} m/s</span></div>`;
     const h=w.hourly,nowH=c.time.slice(0,13);let i=h.time.findIndex(t=>t.slice(0,13)===nowH);if(i<0)i=0;
     $('wHours').innerHTML=h.time.slice(i,i+24).map((t,j)=>{const n=i+j;return `<div>${j?t.slice(11,13):'Nu'}${svg(wmo(h.weather_code[n])[0],!h.is_day[n])}<b>${rnd(h.temperature_2m[n])}°</b>${h.precipitation_probability[n]>=20?h.precipitation_probability[n]+'%':'&nbsp;'}</div>`}).join('');
     const d=w.daily,lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
     $('wDays').innerHTML=d.time.map((t,j)=>{const dt=new Date(t+'T12:00');const a=(d.temperature_2m_min[j]-lo)/span*100,b=(d.temperature_2m_max[j]-lo)/span*100;
       return `<div class="day"><span>${j?dshort[dt.getDay()]+' '+dt.getDate()+'.':'I dag'}</span>${svg(wmo(d.weather_code[j])[0])}<div class="range"><i style="left:${a}%;width:${Math.max(4,b-a)}%"></i></div><span class="t">${rnd(d.temperature_2m_min[j])}° / ${rnd(d.temperature_2m_max[j])}°</span></div>`}).join('');
     const n=new Date();$('wUpd').textContent='Opdateret '+pad(n.getHours())+':'+pad(n.getMinutes());
-  }catch(e){$('wNow').innerHTML='<span class="err">Kunne ikke hente vejret lige nu. Prøver igen om lidt.</span>'}
+  }catch(e){$('hdrW').innerHTML='<span class="err">Vejret kunne ikke hentes.</span>'}
 }
 
 // ---------- Elpris ----------
-const dkStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':00';
+let HRS=[],DAY=0,SRC='';
+const dkStr=d=>ymd(d)+'T'+pad(d.getHours())+':00';
 async function loadPower(){
   try{
-    const now=new Date(),start=new Date(now);start.setMinutes(0,0,0);const end=new Date(start.getTime()+48*36e5);
-    const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+dkStr(start)+'&end='+dkStr(end)
+    const t0=midnight(new Date()),t2=new Date(t0);t2.setDate(t2.getDate()+2);
+    const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+dkStr(t0)+'&end='+dkStr(t2)
       +'&filter='+encodeURIComponent('{"PriceArea":["DK1"]}')+'&sort=TimeDK%20asc&limit=500';
-    // Kilde 1: Energinet. Kilde 2 (reserve): elprisenligenu.dk. Begge giver [{t:'YYYY-MM-DDTHH', k: kr/kWh ekskl. moms}]
-    let rows=[],why='';
+    let rows=[];SRC='Energinet (energidataservice.dk)';
     try{const r=await fetch(u);if(!r.ok)throw new Error('Energinet '+r.status);
       rows=((await r.json()).records||[]).filter(x=>x.DayAheadPriceDKK!=null).map(x=>({t:x.TimeDK.slice(0,13),k:x.DayAheadPriceDKK/1000}));
       if(!rows.length)throw new Error('Energinet: ingen data');
-    }catch(e1){why=e1.message;
-      const days=[0,1,2].map(o=>{const d=new Date(start);d.setDate(d.getDate()+o);return d});
-      for(const d of days){try{const r=await fetch('https://www.elprisenligenu.dk/api/v1/prices/'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_DK1.json');if(!r.ok)continue;
-        (await r.json()).forEach(x=>rows.push({t:x.time_start.slice(0,13),k:x.DKK_per_kWh}))}catch(e2){why+=' · elprisenligenu: '+e2.message}}
-      const a=dkStr(start).slice(0,13),b=dkStr(end).slice(0,13);rows=rows.filter(x=>x.t>=a&&x.t<b);
-      if(!rows.length)throw new Error(why||'ingen data');
+    }catch(e1){SRC='elprisenligenu.dk';let why=e1.message;
+      for(const o of [0,1]){const d=new Date(t0);d.setDate(d.getDate()+o);
+        try{const r=await fetch('https://www.elprisenligenu.dk/api/v1/prices/'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_DK1.json');if(!r.ok)continue;
+          (await r.json()).forEach(x=>rows.push({t:x.time_start.slice(0,13),k:x.DKK_per_kWh}))}catch(e2){why+=' · '+e2.message}}
+      if(!rows.length)throw new Error(why);
     }
     const add=parseFloat(String(load('hjem.add','')).replace(',','.'))||0;
-    // Saml kvarterpriser til timepriser (kr/kWh inkl. moms + evt. tillæg)
-    const hrs=[];const map={};
-    for(const x of rows){if(!map[x.t]){map[x.t]={t:x.t,s:0,n:0};hrs.push(map[x.t])}map[x.t].s+=x.k;map[x.t].n++}
-    hrs.sort((a,b)=>a.t<b.t?-1:1);
-    hrs.forEach(h=>h.p=h.s/h.n*1.25+add);
-    const ps=hrs.map(h=>h.p),min=Math.min(...ps),max=Math.max(...ps),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
-    const lo=Math.min(0,min),rng=Math.max(.01,max-lo);
-    const curKey=dkStr(now).slice(0,13),cur=hrs.find(h=>h.t===curKey)||hrs[0];
-    const cls=p=>p<=min+(avg-min)*.6?'lo':p>=avg+(max-avg)*.4?'hi':'mid';
-    const lbl=t=>{const d=new Date(t+':00');return (d.getDate()!==now.getDate()?dshort[d.getDay()]+' ':'')+'kl. '+t.slice(11,13)};
-    $('pNow').innerHTML=`<div><div class="mute">Lige nu</div><div class="big">${kr(cur.p)} <small>kr/kWh</small></div></div><div class="mute">Laveste ${kr(min)} · højeste ${kr(max)}</div>`;
-    $('pChart').innerHTML=hrs.map(h=>`<div class="${cls(h.p)}${h===cur?' cur':''}" style="height:${Math.max(1,(h.p-lo)/rng*100)}%" title="${lbl(h.t)}: ${kr(h.p)} kr"></div>`).join('');
-    $('pAxis').innerHTML=hrs.map((h,j)=>`<span>${j%6===0?h.t.slice(11,13):''}</span>`).join('');
-    // Billigste sammenhængende 3 timer fra nu
-    let best=-1,bs=1e9;for(let j=hrs.indexOf(cur);j+3<=hrs.length;j++){const s=hrs[j].p+hrs[j+1].p+hrs[j+2].p;if(s<bs){bs=s;best=j}}
-    $('pCheap').innerHTML=best>=0?`Billigste 3 timer: <b>${lbl(hrs[best].t)}–${pad((+hrs[best].t.slice(11,13)+3)%24)}</b> (snit ${kr(bs/3)} kr/kWh)`:'';
-    $('pNote').textContent=(add?'Spotpris inkl. moms + dit tillæg på '+kr(add)+' kr/kWh. ':'Spotpris inkl. moms, uden nettarif og afgift. ')
-      +(hrs.length<30?'Morgendagens priser kommer ca. kl. 13. ':'')+'Kilde: '+(why?'elprisenligenu.dk':'Energinet (energidataservice.dk)')+'.';
-  }catch(e){$('pNow').innerHTML='<span class="err">Kunne ikke hente elpriser lige nu. Prøver igen om lidt.<br>Fejl: '+esc(e.message||e)+'</span>'}
+    const map={};HRS=[];
+    for(const x of rows){if(!map[x.t]){map[x.t]={t:x.t,s:0,n:0};HRS.push(map[x.t])}map[x.t].s+=x.k;map[x.t].n++}
+    HRS.sort((a,b)=>a.t<b.t?-1:1);HRS.forEach(h=>h.p=h.s/h.n*1.25+add);
+    drawPower();
+  }catch(e){$('pBig').innerHTML='–,–– <small>kr/kWh</small>';$('pNote').innerHTML='<span class="err">Kunne ikke hente elpriser. Fejl: '+esc(e.message||e)+'</span>'}
 }
-
-// ---------- Kalender ----------
-function drawCal(){
-  const raw=load('hjem.cal','');let ok=false,src='';
-  try{const u=new URL(raw);ok=u.hostname==='calendar.google.com';
-    if(ok){u.searchParams.set('mode','AGENDA');u.searchParams.set('showTitle','0');u.searchParams.set('showPrint','0');u.searchParams.set('showTabs','0');u.searchParams.set('showCalendars','0');u.searchParams.set('ctz','Europe/Copenhagen');src=u.toString()}}catch(e){}
-  $('calBody').innerHTML=ok?`<iframe src="${esc(src)}" loading="lazy" title="Google Kalender"></iframe>`
-    :'<p class="mute" style="margin:0">Tryk på tandhjulet øverst og indsæt dit Google Kalender-link for at se kalenderen her.</p>';
+function drawPower(){
+  const now=new Date(),t0=midnight(now),day=new Date(t0);day.setDate(day.getDate()+DAY);
+  const key=ymd(day),curKey=dkStr(now).slice(0,13);
+  const tomKey=(()=>{const d=new Date(t0);d.setDate(d.getDate()+1);return ymd(d)})();
+  const hasTom=HRS.some(h=>h.t.startsWith(tomKey));
+  $('dTom').disabled=!hasTom;$('dTom').title=hasTom?'':'Morgendagens priser kommer ca. kl. 13';
+  if(DAY===1&&!hasTom){DAY=0;return drawPower()}
+  $('dToday').setAttribute('aria-pressed',DAY===0);$('dTom').setAttribute('aria-pressed',DAY===1);
+  const hrs=HRS.filter(h=>h.t.startsWith(key));if(!hrs.length)return;
+  const ps=hrs.map(h=>h.p),min=Math.min(...ps),max=Math.max(...ps),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
+  const lo=Math.min(0,min*0.85),rng=Math.max(.01,max-lo);
+  const cls=p=>p<=min+(avg-min)*.6?'lo':p>=avg+(max-avg)*.35?'hi':'mid';
+  const cur=HRS.find(h=>h.t===curKey);
+  if(DAY===0&&cur){$('pBig').innerHTML=`${kr(cur.p)} <small>kr/kWh</small>`;$('pSub').textContent='nu'}
+  else{$('pBig').innerHTML=`${kr(avg)} <small>kr/kWh</small>`;$('pSub').textContent='gennemsnit i morgen'}
+  $('pChart').innerHTML=hrs.map(h=>`<div class="${cls(h.p)}${h.t===curKey?' cur':''}${DAY===0&&h.t<curKey?' past':''}" style="height:${Math.max(4,(h.p-lo)/rng*100)}%" title="kl. ${h.t.slice(11,13)}: ${kr(h.p)} kr"></div>`).join('');
+  const mh=hrs[ps.indexOf(min)];$('pMin').textContent='Billigst '+mh.t.slice(11,13)+'-'+pad((+mh.t.slice(11,13)+1)%24)+' · '+kr(min);
+  // Billigste 3 timer i træk (fra nu, i dag og i morgen)
+  const pool=HRS.filter(h=>h.t>=curKey);let best=-1,bs=1e9;
+  for(let j=0;j+3<=pool.length;j++){const s=pool[j].p+pool[j+1].p+pool[j+2].p;if(s<bs){bs=s;best=j}}
+  if(best>=0){const h=pool[best],d=new Date(h.t+':00'),lbl=(ymd(d)===ymd(now)?'i dag':'i morgen')+' kl. '+h.t.slice(11,13)+'–'+pad((+h.t.slice(11,13)+3)%24);
+    $('pCheap').hidden=false;$('pCheap').innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Start maskiner billigt ${lbl} (${kr(bs/3)} kr)`}
+  const add=parseFloat(String(load('hjem.add','')).replace(',','.'))||0;
+  $('pNote').textContent=(add?'Spotpris inkl. moms + dit tillæg på '+kr(add)+' kr/kWh. ':'Spotpris inkl. moms, uden nettarif og afgift. ')+'DK1. Kilde: '+SRC+'.';
 }
+$('dToday').onclick=()=>{DAY=0;drawPower()};
+$('dTom').onclick=()=>{DAY=1;drawPower()};
 
-// ---------- Aktier (TradingView-widget, gratis, ingen nøgle) ----------
+// ---------- Aktier ----------
 function drawStocks(){
   const syms=String(load('hjem.stk',DEF_STK)).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).slice(0,15);
-  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   const box=$('stkBox');box.innerHTML='';
   const wrap=document.createElement('div');wrap.className='tradingview-widget-container';
   const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';wrap.appendChild(inner);
   const s=document.createElement('script');s.async=true;
   s.src='https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
   s.textContent=JSON.stringify({width:'100%',height:Math.max(200,80+syms.length*48),symbolsGroups:[{name:'Mine aktier',symbols:syms.map(n=>({name:n}))}],
-    showSymbolLogo:true,isTransparent:true,colorTheme:dark?'dark':'light',locale:'da_DK',backgroundColor:'rgba(0,0,0,0)'});
+    showSymbolLogo:true,isTransparent:true,colorTheme:'dark',locale:'da_DK',backgroundColor:'rgba(0,0,0,0)'});
   wrap.appendChild(s);box.appendChild(wrap);
 }
 
-// ---------- Nyheder (RSS via rss2json, som tillader kald fra browseren) ----------
+// ---------- Nyheder ----------
 const ago=d=>{const m=Math.round((Date.now()-d)/6e4);return m<1?'lige nu':m<60?m+' min. siden':m<1440?Math.round(m/60)+' t. siden':d.getDate()+'. '+months[d.getMonth()]};
 async function getFeed(url){
   const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
@@ -303,9 +343,10 @@ async function loadNews(){
     return `<li><a href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><span>${isNaN(x.d)?'':ago(x.d)}</span></a></li>`}).join('');
 }
 
-loadWeather();loadPower();drawStocks();loadNews();
-setInterval(()=>{loadWeather();loadPower();loadNews()},30*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower();loadNews()}});
+drawWaste();loadWeather();loadPower();drawStocks();loadNews();
+setInterval(()=>{loadWeather();loadPower();loadNews();drawWaste()},30*60*1000);
+setInterval(()=>{if(HRS.length)drawPower()},60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower();loadNews();drawWaste()}});
 }
 </script>
 </body>
