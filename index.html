@@ -53,8 +53,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 </style>
 <section id="settings" class="wide">
   <h2>Indstillinger</h2>
-  <label>Google Kalender-link (embed)
+  <label hidden>Google Kalender-link (embed)
     <input id="sCal" placeholder="https://calendar.google.com/calendar/embed?src=…" autocomplete="off">
+  </label>
+  <label>Aktier (TradingView-koder, adskilt af komma)
+    <input id="sStk" placeholder="OMXCOP:NOVO_B, OMXCOP:VWS" autocomplete="off" autocapitalize="characters">
+  </label>
+  <label>Nyhedskilde (RSS-link)
+    <input id="sRss" placeholder="https://borsen.dk/rss" autocomplete="off" autocapitalize="off">
   </label>
   <label>Tillæg til elpris, kr/kWh (nettarif, elafgift, abonnement)
     <input id="sAdd" inputmode="decimal" placeholder="0,00">
@@ -110,9 +116,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <style>
 #cal iframe{width:100%;height:420px;border:0;border-radius:12px;background:#fff}
 </style>
-<section id="cal">
+<section id="cal" hidden>
   <div class="head"><h2>Kalender</h2></div>
   <div id="calBody"></div>
+</section>
+
+<style>
+#stkBox{min-height:330px}
+</style>
+<section id="stocks">
+  <div class="head"><h2>Aktier</h2><span class="mute">Kan være forsinket 15 min.</span></div>
+  <div id="stkBox"><span class="mute">Henter kurser…</span></div>
+</section>
+
+<style>
+#news ol{list-style:none;margin:0;padding:0}
+#news li{border-top:1px solid var(--line)}
+#news li:first-child{border-top:0}
+#news a{display:block;padding:12px 0;color:inherit;text-decoration:none}
+#news a b{display:block;font-size:17px;line-height:1.3}
+#news a span{font-size:14px;color:var(--mute)}
+</style>
+<section id="news">
+  <div class="head"><h2>Seneste nyheder</h2><span class="mute" id="nSrc"></span></div>
+  <ol id="nList"><li class="mute">Henter nyheder…</li></ol>
 </section>
 
 <style>
@@ -153,7 +180,12 @@ tick();setInterval(tick,1000);
 $('gear').onclick=()=>$('settings').classList.toggle('open');
 $('sCal').value=load('hjem.cal','');
 $('sAdd').value=load('hjem.add','');
-$('sSave').onclick=()=>{save('hjem.cal',$('sCal').value.trim());save('hjem.add',$('sAdd').value.trim());$('settings').classList.remove('open');drawCal();loadPower()};
+const DEF_STK='OMXCOP:OMXC25, OMXCOP:NOVO_B, OMXCOP:MAERSK_B, OMXCOP:DSV, OMXCOP:VWS, OMXCOP:DANSKE';
+const DEF_RSS='https://borsen.dk/rss';
+const FALLBACK_RSS='https://www.dr.dk/nyheder/service/feeds/penge';
+$('sStk').value=load('hjem.stk',DEF_STK);
+$('sRss').value=load('hjem.rss',DEF_RSS);
+$('sSave').onclick=()=>{save('hjem.cal',$('sCal').value.trim());save('hjem.add',$('sAdd').value.trim());save('hjem.stk',$('sStk').value.trim()||DEF_STK);save('hjem.rss',$('sRss').value.trim()||DEF_RSS);$('settings').classList.remove('open');loadPower();drawStocks();loadNews()};
 
 // ---------- Vejr ----------
 const ic={
@@ -238,9 +270,42 @@ function drawCal(){
     :'<p class="mute" style="margin:0">Tryk på tandhjulet øverst og indsæt dit Google Kalender-link for at se kalenderen her.</p>';
 }
 
-drawCal();loadWeather();loadPower();
-setInterval(()=>{loadWeather();loadPower()},30*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower()}});
+// ---------- Aktier (TradingView-widget, gratis, ingen nøgle) ----------
+function drawStocks(){
+  const syms=String(load('hjem.stk',DEF_STK)).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).slice(0,15);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const box=$('stkBox');box.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='tradingview-widget-container';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';wrap.appendChild(inner);
+  const s=document.createElement('script');s.async=true;
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
+  s.textContent=JSON.stringify({width:'100%',height:Math.max(200,80+syms.length*48),symbolsGroups:[{name:'Mine aktier',symbols:syms.map(n=>({name:n}))}],
+    showSymbolLogo:true,isTransparent:true,colorTheme:dark?'dark':'light',locale:'da_DK',backgroundColor:'rgba(0,0,0,0)'});
+  wrap.appendChild(s);box.appendChild(wrap);
+}
+
+// ---------- Nyheder (RSS via rss2json, som tillader kald fra browseren) ----------
+const ago=d=>{const m=Math.round((Date.now()-d)/6e4);return m<1?'lige nu':m<60?m+' min. siden':m<1440?Math.round(m/60)+' t. siden':d.getDate()+'. '+months[d.getMonth()]};
+async function getFeed(url){
+  const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
+  if(!r.ok)throw new Error('rss2json '+r.status);
+  const j=await r.json();if(j.status!=='ok'||!j.items||!j.items.length)throw new Error(j.message||'tomt feed');
+  return j;
+}
+async function loadNews(){
+  const want=String(load('hjem.rss',DEF_RSS));let j,err='';
+  try{j=await getFeed(want)}catch(e){err=e.message;
+    try{j=await getFeed(FALLBACK_RSS)}catch(e2){$('nList').innerHTML='<li class="err">Kunne ikke hente nyheder. Fejl: '+esc(err+' / '+e2.message)+'</li>';return}}
+  const host=(()=>{try{return new URL(j.feed.link||j.feed.url).hostname.replace('www.','')}catch(e){return ''}})();
+  $('nSrc').textContent=host+(err?' (reserve)':'');
+  const items=j.items.map(x=>({...x,d:new Date(String(x.pubDate).replace(' ','T')+'Z')})).sort((a,b)=>b.d-a.d).slice(0,3);
+  $('nList').innerHTML=items.map(x=>{let href='#';try{const u=new URL(x.link);if(/^https?:$/.test(u.protocol))href=u.href}catch(e){}
+    return `<li><a href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><span>${isNaN(x.d)?'':ago(x.d)}</span></a></li>`}).join('');
+}
+
+loadWeather();loadPower();drawStocks();loadNews();
+setInterval(()=>{loadWeather();loadPower();loadNews()},30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadWeather();loadPower();loadNews()}});
 }
 </script>
 </body>
