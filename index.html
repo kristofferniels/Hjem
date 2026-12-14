@@ -292,6 +292,30 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 </section>
 
 <style>
+#radio{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:22px}
+#radio .pb{width:52px;height:52px;min-height:0;border-radius:50%;border:0;background:var(--rust);color:#fff;display:grid;place-items:center;flex:none;padding:0}
+#radio .pb svg{width:22px;height:22px}
+#radio b{display:block;font-family:"Inter Tight",sans-serif;font-weight:600;color:#fff;font-size:17px;line-height:1.2}
+#radio .eq{display:none;gap:3px;align-items:flex-end;height:18px;margin-left:auto}
+#radio.on .eq{display:flex}
+#radio .ap{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--mist);display:grid;place-items:center;flex:none}
+#radio .ap[hidden]{display:none}
+#radio .ap svg{width:24px;height:24px}
+#radio .eq+.ap,#radio .ap{margin-left:auto}
+#radio.on .ap{margin-left:8px}
+#radio .eq i{width:4px;background:var(--mist);border-radius:2px;animation:eq 1s ease-in-out infinite}
+#radio .eq i:nth-child(2){animation-delay:-.3s}#radio .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+</style>
+<section id="radio" class="wide">
+  <button class="pb" id="rBtn" aria-label="Afspil DR P4 Trekanten"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+  <div><b>DR P4 Trekanten</b><span class="mute" id="rSt">Radio · tryk for at lytte</span></div>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <button class="ap" id="rAir" hidden aria-label="Send til AirPlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 14l5 6H7z" fill="currentColor"/></svg></button>
+  <audio id="rAud" preload="none" playsinline x-webkit-airplay="allow"></audio>
+</section>
+
+<style>
 .wlist{display:grid;gap:10px}
 .wi{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(10,15,20,.45)}
 .wi svg{width:34px;height:40px;flex:none}
@@ -693,6 +717,43 @@ const pick=e=>{const p=e.target.closest('.room');if(!p)return;SELR=SELR===p.data
 drawFloor(0);drawFloor(1);drawExt();
 }
 
+
+// ---------- Radio (DR P4 Trekanten, HLS) ----------
+{
+const URLS=['https://drliveradio1.akamaized.net/hls/live/2097651/p4trekanten/masterab.m3u8',
+            'https://drliveradio.akamaized.net/hls/live/2022411/p4trekanten/masterab.m3u8'];
+const a=$('rAud'),btn=$('rBtn'),box=$('radio');let ui=0,hls=null,on=false;
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+      STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const status=t=>{$('rSt').textContent=t};
+const loadHls=()=>new Promise((ok,no)=>{if(window.Hls)return ok();const sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('hls.js'));document.head.appendChild(sc)});
+async function start(){
+  const url=URLS[ui];status('Forbinder…');
+  try{
+    if(a.canPlayType('application/vnd.apple.mpegurl')){a.src=url}
+    else{await loadHls();if(hls)hls.destroy();hls=new Hls();hls.loadSource(url);hls.attachMedia(a);
+      hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail()})}
+    await a.play();
+  }catch(e){if(e&&e.name==='NotAllowedError'){status('Tryk igen for at afspille');setUI(false);return}fail()}
+}
+function fail(){if(!on)return;if(ui<URLS.length-1){ui++;start()}else{status('Kunne ikke afspille lige nu');setUI(false);ui=0}}
+function stop(){a.pause();if(hls){hls.destroy();hls=null}a.removeAttribute('src');a.load();setUI(false);status('Radio · tryk for at lytte')}
+function setUI(v){on=v;box.classList.toggle('on',v);btn.innerHTML=v?STOP:PLAY;btn.setAttribute('aria-label',(v?'Stop':'Afspil')+' DR P4 Trekanten')}
+btn.onclick=()=>{if(on)stop();else{setUI(true);start()}};
+// AirPlay: vis knappen, når der findes en AirPlay-modtager (Apple TV, AirPlay-tv, højttaler)
+if(window.WebKitPlaybackTargetAvailabilityEvent){
+  a.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{$('rAir').hidden=e.availability!=='available'});
+  $('rAir').onclick=()=>{try{if(!on){setUI(true);start()}a.webkitShowPlaybackTargetPicker()}catch(e){status('Brug AirPlay i kontrolcenter')}};
+  a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',()=>{if(on)status(a.webkitCurrentPlaybackTargetIsWireless?'Spiller via AirPlay':'Live nu')});
+}
+a.addEventListener('playing',()=>status('Live nu'));
+a.addEventListener('waiting',()=>{if(on)status('Henter…')});
+a.addEventListener('error',()=>{if(on&&a.canPlayType('application/vnd.apple.mpegurl'))fail()});
+try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'DR P4 Trekanten',artist:'Live radio',album:'Hjem'});
+  navigator.mediaSession.setActionHandler('pause',stop);navigator.mediaSession.setActionHandler('stop',stop);
+  navigator.mediaSession.setActionHandler('play',()=>{if(!on){setUI(true);start()}})}}catch(e){}
+}
 drawWaste();loadWeather();loadPower();loadTraffic(true);
 setInterval(()=>{loadWeather();loadPower();drawWaste()},30*60*1000);
 setInterval(()=>{if(HRS.length)drawPower();loadTraffic(false)},60*1000);
